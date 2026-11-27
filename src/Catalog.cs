@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+
+namespace TraitRanks
+{
+    internal sealed class Rank
+    {
+        internal readonly string Id;
+        internal readonly int Delta;
+        internal readonly string Chinese;
+        internal readonly string English;
+        internal StartingPerk Original;
+        internal StartingPerk Upgrade;
+        internal StartingPerk Preview;
+        internal StartingPerk Marker;
+
+        internal Rank(string id, int delta, string chinese, string english)
+        {
+            Id = id;
+            Delta = delta;
+            Chinese = chinese;
+            English = english;
+        }
+
+        internal string SaveId { get { return Core.Id + "." + Id + "_2"; } }
+        internal string Effect { get { return Core.Chinese ? Chinese : English; } }
+    }
+
+    internal static class Catalog
+    {
+        internal const string AlertId = StartingPerkList.ALERT;
+        internal const string RetiredAlertUpgradeId = Core.Id + "." + AlertId + "_2";
+        internal static readonly Rank[] All =
+        {
+            new Rank("saving", 1, "开局额外资金从 150 提升至 225。", "Starting bonus rises from 150 to 225 credits."),
+            new Rank("bad_lease", -1, "初始房租加价从 40 提升至 60。", "Starting rent surcharge rises from 40 to 60."),
+            new Rank("convict", -1, "安保初始声望 -45，举报奖励降至 62.5%。", "Starting Security reputation is −45. Report rewards fall to 62.5%."),
+            new Rank("model_citizen", 1, "安保初始声望 +45，举报奖励升至 175%。", "Starting Security reputation is +45. Report rewards rise to 175%."),
+            new Rank("well_connected", 2, "所有阵营初始声望加成从 +15 提至 +23。", "Starting reputation bonus rises from +15 to +23 with every faction."),
+            new Rank("public_enemy", -1, "所有阵营初始声望惩罚从 -15 增至 -23。", "Starting reputation penalty rises from −15 to −23 with every faction."),
+            new Rank("sawyer_crew", 1, "索耶的清洁服务在店铺被破坏后仍免费。", "Sawyer's janitorial service stays free after vandalism."),
+            new Rank("diplomatic", 2, "交易声望加成从约 33% 提至 50%。", "The trade reputation bonus rises from about 33% to 50%."),
+            new Rank("intimidating", 2, "犯罪安保压力的降低幅度从约 33% 提至 50%。", "The reduction in Security pressure from crimes rises to 50%."),
+            new Rank("side_street", -1, "普通额外客流惩罚从 -1 增至 -2。", "The penalty to extra regular customers rises from −1 to −2."),
+            new Rank("nicotine_addiction", -1, "尼古丁成瘾需连续 30 天戒断才能消除（原为 20 天）。", "Nicotine addiction takes 30 days of abstinence to clear, up from 20."),
+            new Rank("narcotic_addiction", -1, "药物成瘾需连续 30 天戒断才能消除（原为 20 天）。", "Narcotic addiction takes 30 days of abstinence to clear, up from 20."),
+            new Rank("alcohol_addiction", -1, "酒精成瘾需连续 30 天戒断才能消除（原为 20 天）。", "Alcohol addiction takes 30 days of abstinence to clear, up from 20."),
+            new Rank("secret_admirer", 1, "每日收到礼物的概率提高约 50%，上限 100%。", "Daily gift chance rises by about 50%, up to 100%."),
+            new Rank("colorful_character", 2, "额外天赋栏位从 3 个增至 5 个。", "Extra trait slots increase from 3 to 5."),
+            new Rank("blackmail", -1, "每次勒索金额提高 50%。", "Each blackmail demand costs 50% more."),
+            new Rank("blabbermouth", -1, "黑市与革命声望正收益只剩 25%，犯罪安保压力提高 50%。", "Keep only 25% of positive Black Market and Revolution reputation gains. Crime adds 50% more Security pressure."),
+            new Rank("minimalist", -1, "主物品栏宽度从 20 格缩至 18 格。", "Main inventory width drops from 20 to 18."),
+            new Rank("ascetic", -1, "主物品栏宽度从 16 格缩至 14 格。", "Main inventory width drops from 16 to 14."),
+            new Rank("sentinel", -2, "延误注射时，每晚额外累积 1 点哨兵损伤。", "An overdue injection adds one extra point of Sentinel damage each night."),
+            new Rank("agoraphobia", -1, "夜间外出后休息 3 晚（原为 2 晚）。", "Rest for three nights after an outing, up from two."),
+            new Rank("welfare_program", 1, "每次发放的福利券面额提高 50%。", "Each welfare stamp is worth 50% more."),
+            new Rank("proficient_scavenger", 1, "额外搜寻次数从 +2 提至 +3。", "Bonus scavenging attempts rise from +2 to +3."),
+            new Rank("maimed", -1, "保留拾荒限制，开局额外支付 100 治疗费。", "Retain the scavenging restriction and pay 100 credits in starting treatment costs."),
+            new Rank("gambling_addiction", -1, "赌瘾强制购买的赌票与刮刮卡价格提高 50%。", "Lottery tickets and scratchers bought compulsively cost 50% more."),
+            new Rank("tapehead", 1, "已有开局磁带之外，额外获得两盒可收集的旧磁带。", "Start with two collectible degraded tapes in addition to the original set."),
+            new Rank("handy", 1, "开局工具箱已有工具外，额外获得 1 个备用螺丝刀和 1 个备用撬棍。", "Start with a spare screwdriver and crowbar alongside the original toolbox."),
+            new Rank("wild_favorite", 1, "人脉升级享 8.5 折，保险享 2.5 折。", "Network upgrades cost 85% and insurance costs 25% of their normal prices."),
+            new Rank("wild_bad_side", -1, "人脉升级涨价 15%，保险涨价 75%。", "Network upgrades cost 15% more and insurance costs 75% more."),
+            new Rank("aug_menace", 1, "义体威胁的原版奖励加成从 25% 提至 37.5%。", "The original Aug Menace reward bonus rises from 25% to 37.5%."),
+            new Rank("lucky", 1, "初始幸运加成从 +15 提至 +25。", "Starting luck bonus rises from +15 to +25."),
+            new Rank("unlucky", -1, "初始幸运惩罚从 -15 增至 -25。", "Starting luck penalty rises from −15 to −25."),
+            new Rank("tinkerer", 1, "升级保留材料的概率从 20% 提至 30%。", "Chance to retain upgrade material rises from 20% to 30%."),
+            new Rank("careful_scavenger", 1, "依然免受搜寻伤害，搜寻次数只减少 1 次。", "Keep scavenging wound immunity and lose only one attempt."),
+            new Rank("sycophant", 1, "上层初始声望 +23、正声望收益 +37.5%、顾客预算 +15%。", "Upper Levels start at +23 reputation, with +37.5% positive reputation gains and +15% client budgets."),
+            new Rank("awful_negotiator", -1, "原版交易价格惩罚从 5% 增至 8%。", "The original trade price penalty rises from 5% to 8%."),
+            new Rank("banned_commissary", -1, "保留供销社限制，开局额外付出 100 采购成本。", "Retain the Commissary ban and pay 100 credits in starting procurement costs."),
+            new Rank("hoarder", -1, "保留开局垃圾堆，付费清运每次从 50 涨至 75。", "Keep the starting debris piles. Paid removal costs 75 instead of 50."),
+            new Rank("makeshift_reactor", 1, "反应堆每晚发电量提高 50%（向下取整）。", "Reactor overnight generation rises by 50%, rounded down."),
+            new Rank("short_sleeper", 2, "夜间外出后，次日额外增加 1 名普通顾客。", "After an outing, gain one extra regular customer the next day."),
+            new Rank("working_pipes", 1, "保留水路解锁，开局返还 150 管线安装补贴。", "Keep the unlocked water taps and receive a 150-credit installation grant."),
+            new Rank("illiterate", -1, "保留阅读限制，开局额外支付 75 口头教学费。", "Retain the reading restriction and pay 75 credits in starting instruction costs."),
+            new Rank("prime_real_estate", 2, "普通额外客流变为 +2，初始房租加价变为 100。", "Gain two extra regular customers. Starting rent surcharge rises to 100."),
+            new Rank("vending", 1, "开局售货机的初始补货额度从 50 提升至 75。", "Starting vending machine restock credit rises from 50 to 75."),
+            new Rank("revolution_sympathizer", 1, "革命阵营初始声望加成从 +25 提至 +30。", "Starting Revolution reputation bonus rises from +25 to +30."),
+            new Rank("degenerative_osteoarthritis", -1, "拾荒次数每 5 天下降一次（原为 7 天）。", "Scavenging attempts decline every five days instead of seven."),
+            new Rank("known_snitch", -1, "革命与黑市初始声望惩罚从 -10 增至 -15。", "Starting Revolution and Black Market reputation penalties rise from −10 to −15.")
+        };
+
+        internal static readonly Dictionary<string, Rank> ByBase = new Dictionary<string, Rank>(StringComparer.Ordinal);
+        internal static readonly Dictionary<string, Rank> BySave = new Dictionary<string, Rank>(StringComparer.Ordinal);
+    }
+}

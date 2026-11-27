@@ -1,0 +1,24 @@
+# 构建产物（由 build.ps1 生成，不入库）
+dist/
+obj/
+
+# 运行时调试文件
+*.pdb
+*.mdb
+
+# IDE / 编辑器
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# 临时文件与日志
+*.log
+*.tmp
+*.bak
+*.orig
+*~
+Thumbs.db
+.DS_Store

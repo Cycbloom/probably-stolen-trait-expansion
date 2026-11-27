@@ -1,0 +1,77 @@
+param([string]$Managed, [string]$Dist)
+$ErrorActionPreference = 'Stop'
+$managedFullPath = (Resolve-Path -LiteralPath $Managed).Path
+$resolver = [Func[System.Runtime.Loader.AssemblyLoadContext,Reflection.AssemblyName,Reflection.Assembly]] {
+    param($context, $name)
+    $dependency = Join-Path $managedFullPath ($name.Name + '.dll')
+    if (Test-Path -LiteralPath $dependency) {
+        return $context.LoadFromAssemblyPath($dependency)
+    }
+    return $null
+}
+$loadContext = [System.Runtime.Loader.AssemblyLoadContext]::Default
+$loadContext.add_Resolving($resolver)
+try {
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $managedFullPath 'DseCecil.dll'))
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $managedFullPath 'Assembly-CSharp.dll'))
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $managedFullPath '0Harmony.dll'))
+    $dll = Join-Path $Dist 'TraitRanks.dll'
+    $allowed = [string[]]@(Get-ChildItem -LiteralPath $managedFullPath -Filter '*.dll' | ForEach-Object BaseName)
+    $scan = [ModScanner]::Scan([string[]]@($dll), $allowed, $Dist, $true)
+    if ($scan.Refused -or $scan.Capabilities.Count -ne 0 -or $scan.HardFlags.Count -ne 0) {
+        throw "ModScanner rejected the build. $($scan.Error) $($scan.FormatFindings(40))"
+    }
+    "PASS ModScanner ($($scan.MethodsScanned) methods, zero capability requests)"
+
+    $mod = [Reflection.Assembly]::LoadFrom($dll)
+    $static = [Reflection.BindingFlags]'Public, NonPublic, Static'
+    $instance = [Reflection.BindingFlags]'Public, NonPublic, Instance'
+    $ranks = $mod.GetType('TraitRanks.Catalog').GetField('All', $static).GetValue($null)
+    $rankType = $mod.GetType('TraitRanks.Rank')
+    $originals = @{}
+    foreach ($perk in [StartingPerkList]::AllPerkDefinitions()) {
+        $originals.Add($perk.id, $perk.cost)
+    }
+    foreach ($rank in $ranks) {
+        $id = $rankType.GetField('Id', $instance).GetValue($rank)
+        $delta = $rankType.GetField('Delta', $instance).GetValue($rank)
+        if (!$originals.ContainsKey($id)) { throw "Unknown or duplicate rank $id" }
+        if ($delta -eq 0 -or ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id]))) {
+            throw "Unexpected cost delta for $id"
+        }
+        $originals.Remove($id)
+    }
+    if ($originals.Count -ne 1 -or !$originals.ContainsKey([StartingPerkList]::ALERT)) {
+        throw "Expected Alert to be the only perk without a second rank. Found: $($originals.Keys -join ', ')"
+    }
+    "PASS Native perk coverage ($($ranks.Count) upgrades, Alert remains single-rank)"
+
+    $cases = @{
+        'NativeTuning' = $null
+        'RankedStatusDisplay' = $null
+        'SentinelDamage' = @([HealthData].GetMethod('OnSleep'))
+        'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
+    }
+    $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',
+        [type[]]@([Reflection.MethodBase], [Reflection.Emit.ILGenerator]))
+    foreach ($case in $cases.GetEnumerator()) {
+        $type = $mod.GetType('TraitRanks.' + $case.Key)
+        $targets = $case.Value
+        if ($null -eq $targets) {
+            $targets = $type.GetMethod('TargetMethods', $static).Invoke($null, @())
+        }
+        $edit = $type.GetMethod('Transpiler', $static)
+        foreach ($target in $targets) {
+            $before = $readInstructions.Invoke($null, @($target, $null))
+            $arguments = [object[]]::new($edit.GetParameters().Length)
+            $arguments[0] = $before
+            if ($arguments.Length -eq 2) { $arguments[1] = $target }
+            $after = @($edit.Invoke($null, $arguments))
+            if ($after.Count -le $before.Count) { throw "No edit applied for $target" }
+        }
+        "PASS $($case.Key) native IL anchors ($(@($targets).Count) methods)"
+    }
+}
+finally {
+    $loadContext.remove_Resolving($resolver)
+}

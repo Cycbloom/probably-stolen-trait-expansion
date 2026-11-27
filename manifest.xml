@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>traitranks</ID>
+  <Name>特质进阶 · Trait Ranks</Name>
+  <Author>local</Author>
+  <ModVersion>1.1.1</ModVersion>
+  <Description>为开局的 47 项原版天赋加入二级效果，警觉保留一级。在已选栏点击 II 升级，再点可降回 I 级。</Description>
+  <GameVersions><Version>1.0.0.16</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>TraitRanks.dll</Assembly></Assemblies>
+  <Capabilities />
+</Manifest>
