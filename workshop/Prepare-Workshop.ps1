@@ -17,7 +17,7 @@ $manifest = [xml](Get-Content -LiteralPath (Join-Path $dist 'manifest.xml') -Raw
 $sourceManifest = [xml](Get-Content -LiteralPath (Join-Path $project 'manifest.xml') -Raw)
 $version = $manifest.Manifest.ModVersion
 if ($manifest.Manifest.ID -ne 'traitranks' -or $version -ne $sourceManifest.Manifest.ModVersion) {
-    throw 'The built manifest does not match the current Trait Ranks release.'
+    throw 'The built manifest does not match the current release.'
 }
 $release = Join-Path $PSScriptRoot 'release'
 $staged = Join-Path $release 'TraitRanks'

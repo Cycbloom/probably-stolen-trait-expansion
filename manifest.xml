@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Manifest>
   <ID>traitranks</ID>
-  <Name>特质进阶 · Trait Ranks</Name>
+  <Name>原版特性增强</Name>
   <Author>Cycbloom</Author>
-  <ModVersion>1.9.7</ModVersion>
-  <Description>为 40 项原版开局天赋加入二级效果，其中 8 项另有三级。选择特性后，在可用特性的原格点击升级。</Description>
+  <ModVersion>1.9.8</ModVersion>
+  <Description>为 40 项原版开局特性增加二级，其中 8 项还能升到三级。选中特性后，点击「可用特性」里的原格升级。</Description>
   <GameVersions><Version>1.0.0.16</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>TraitRanks.dll</Assembly></Assemblies>
