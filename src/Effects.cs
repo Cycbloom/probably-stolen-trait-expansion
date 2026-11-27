@@ -165,7 +165,7 @@ namespace TraitRanks
                 return;
             if (StoreStation.GetDayCounter() <= 8)
                 return;
-            if (StoreStation.GetDayCounter() % 7 != 2)
+            if (StoreStation.GetDayCounter() % 7 != 4)
                 return;
             StoreRequest.ActivateRequest(StoreRequest.GetRandomRevRequest(), false);
         }

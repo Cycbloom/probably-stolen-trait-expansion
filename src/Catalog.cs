@@ -82,7 +82,7 @@ namespace TraitRanks
             new Rank("short_sleeper", 2, "夜间外出后，次日额外增加 1 名普通顾客。", "After an outing, gain one extra regular customer the next day."),
             new Rank("prime_real_estate", 0, "普通额外客流变为 +2，初始房租加价变为 200。", "Gain two extra regular customers. Starting rent surcharge rises to 200."),
             new Rank("vending", 1, "开局售货机的初始补货额度从 50 提升至 75。", "Starting vending machine restock credit rises from 50 to 75."),
-            new Rank("revolution_sympathizer", 1, "革命阵营初始声望加成从 +25 提至 +30；每周第 3 天额外生成一条革命委托。", "Starting Revolution reputation bonus rises from +25 to +30. One extra Revolution request appears on day 3 of every week."),
+            new Rank("revolution_sympathizer", 1, "革命阵营初始声望加成从 +25 提至 +30；每周第 5 天固定额外生成一条革命委托（可与 80% 概率那条叠加）。", "Starting Revolution reputation bonus rises from +25 to +30. One extra Revolution request is guaranteed on day 5 of every week, on top of the 80% roll."),
             new Rank("degenerative_osteoarthritis", -1, "拾荒次数每 5 天下降一次（原为 7 天）。", "Scavenging attempts decline every five days instead of seven."),
             new Rank("known_snitch", -2, "革命与黑市初始声望惩罚从 -10 增至 -20。", "Starting Revolution and Black Market reputation penalties rise from −10 to −20.")
         };
