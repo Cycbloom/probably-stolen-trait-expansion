@@ -34,6 +34,7 @@ namespace TraitRanks
 
             if (Core.Active("lucky")) store.healthData.luck += 10;
             if (Core.Active("unlucky")) store.healthData.luck -= 10;
+            if (Core.Active("sentinel")) store.healthData.sentinelPool = 19;
             if (Core.Active("handy"))
             {
                 Give("screwdriver");
@@ -150,6 +151,50 @@ namespace TraitRanks
             if ((__instance.identifier == "awfulNegotiatorBuyPenalty" ||
                  __instance.identifier == "awfulNegotiatorSellPenalty") && Core.Active("awful_negotiator"))
                 __0 = __0 < 0 ? -8 : 8;
+        }
+    }
+
+    [HarmonyPatch(typeof(HealthData), "OnSleep")]
+    internal static class LockedAddictionDays
+    {
+        [HarmonyPrefix]
+        private static void Prefix()
+        {
+            HealthData health = PlayerStore.Instance.healthData;
+            if (Core.Active("nicotine_addiction") && health.daysSinceNicotineConsumption >= 18)
+                health.daysSinceNicotineConsumption = 18;
+            if (Core.Active("alcohol_addiction") && health.daysSinceAlcoholConsumption >= 18)
+                health.daysSinceAlcoholConsumption = 18;
+            if (Core.Active("narcotic_addiction") && health.daysSinceNarcoticConsumption >= 18)
+                health.daysSinceNarcoticConsumption = 18;
+        }
+    }
+
+    [HarmonyPatch(typeof(StartingPerk), "RemovePerk")]
+    internal static class LockedAddictionRemoval
+    {
+        [HarmonyPrefix]
+        private static bool Prefix(string __0)
+        {
+            if (__0 == "nicotine_addiction" && Core.Active("nicotine_addiction"))
+                return false;
+            if (__0 == "alcohol_addiction" && Core.Active("alcohol_addiction"))
+                return false;
+            if (__0 == "narcotic_addiction" && Core.Active("narcotic_addiction"))
+                return false;
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(HealthData), "GetTotalAddictionPenalty")]
+    internal static class AddictionPenaltyBoost
+    {
+        [HarmonyPostfix]
+        private static void Postfix(HealthData __instance, ref int __result)
+        {
+            if (Core.Active("nicotine_addiction") && __instance.HasNicotineDebuff()) __result += 2;
+            if (Core.Active("alcohol_addiction") && __instance.HasAlcoholDebuff()) __result += 2;
+            if (Core.Active("narcotic_addiction") && __instance.HasNarcoticDebuff()) __result += 2;
         }
     }
 

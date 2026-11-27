@@ -53,7 +53,6 @@ try {
     $cases = @{
         'NativeTuning' = $null
         'RankedStatusDisplay' = $null
-        'SentinelDamage' = @([HealthData].GetMethod('OnSleep'))
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
     }
     $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',

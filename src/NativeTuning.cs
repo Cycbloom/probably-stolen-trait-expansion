@@ -25,8 +25,6 @@ namespace TraitRanks
 
         private static readonly Dictionary<MethodBase, Change[]> Changes = new Dictionary<MethodBase, Change[]>
         {
-            { ModReflect.Target(typeof(HealthData), "OnSleep"), new[]
-                { new Change(20, 30, "nicotine_addiction", "alcohol_addiction", "narcotic_addiction", null) } },
             { ModReflect.Target(typeof(ScavHelper), "GetMaxScavAttempts"), new[]
                 { new Change(2, 3, "proficient_scavenger", null),
                   new Change(2, 1, null, "careful_scavenger"),
@@ -154,32 +152,6 @@ namespace TraitRanks
                     matches.Add(i);
             }
             return matches;
-        }
-    }
-
-    [HarmonyPatch(typeof(HealthData), "OnSleep")]
-    internal static class SentinelDamage
-    {
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var body = new List<CodeInstruction>(instructions);
-            var stores = body.FindAllIndex(code =>
-            {
-                var field = code.operand as FieldInfo;
-                return code.opcode == OpCodes.Stfld && field != null &&
-                    field.DeclaringType == typeof(HealthData) && field.Name == "sentinelPool";
-            });
-            if (stores.Count != 3)
-                throw new InvalidOperationException("Unexpected Sentinel damage branches: " + stores.Count);
-            for (int i = stores.Count - 1; i >= 0; i--)
-                body.Insert(stores[i], CodeInstruction.Call(typeof(SentinelDamage), "AddDamage"));
-            return body;
-        }
-
-        private static int AddDamage(int damage)
-        {
-            return Core.Active("sentinel") ? damage + 1 : damage;
         }
     }
 

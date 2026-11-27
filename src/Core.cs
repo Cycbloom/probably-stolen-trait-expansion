@@ -157,7 +157,7 @@ namespace TraitRanks
         private static void Postfix(string __0)
         {
             Rank rank;
-            if (Catalog.ByBase.TryGetValue(__0, out rank))
+            if (Catalog.ByBase.TryGetValue(__0, out rank) && !Core.Active(rank.Id))
                 PlayerStore.Instance.startingPerks.RemoveAll(perk => perk.id == rank.SaveId);
         }
     }
