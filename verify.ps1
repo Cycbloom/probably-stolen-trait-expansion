@@ -226,6 +226,10 @@ try {
     $admirerChance = $mod.GetType('TraitRanks.AdmirerGiftChance').GetMethod('Postfix', $static)
     $scavengerBonus = $mod.GetType('TraitRanks.NativeTuning').GetMethod('ChooseInt', $static)
     $customerCount = $mod.GetType('TraitRanks.CustomerTraffic').GetMethod('ApplyRankAdjustments', $static)
+    $showcaseBuyer = $mod.GetType('TraitRanks.PrimeRealEstateShowcase').GetMethod('SelectBonusStockType', $static)
+    $emptyDisplay = [System.Collections.Generic.List[string]]::new()
+    $stockedDisplay = [System.Collections.Generic.List[string]]::new()
+    $stockedDisplay.Add('FOOD')
     $startingBonuses = $mod.GetType('TraitRanks.StartingBonuses').GetMethod('Postfix', $static)
     $store.storeClientManager = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([StoreClientManager])
     $storeField.SetValue($null, $store)
@@ -250,8 +254,14 @@ try {
             $admirerMarker.id = "traitranks.secret_admirer_$level"
             $primeMarker.id = "traitranks.prime_real_estate_$level"
             # A baseline of two plus the vanilla Prime Real Estate bonus gives three.
-            if ($customerCount.Invoke($null, @(3)) -ne (2 + $level)) {
+            if ($customerCount.Invoke($null, @(3)) -ne @(3, 3, 4)[$level - 1] -or
+                $customerCount.Invoke($null, @(5)) -ne @(5, 5, 6)[$level - 1]) {
                 throw "Unexpected regular customer count at Prime Real Estate level $level"
+            }
+            $expectedBuyer = if ($level -ge 2) { 'FOOD' } else { $null }
+            if ($null -ne $showcaseBuyer.Invoke($null, @(,$emptyDisplay)) -or
+                $showcaseBuyer.Invoke($null, @(,$stockedDisplay)) -ne $expectedBuyer) {
+                throw "Unexpected showcase buyer at Prime Real Estate level $level"
             }
             $store.rentValue = 75
             $startingBonuses.Invoke($null, @())
@@ -280,7 +290,7 @@ try {
         $storeField.SetValue($null, $previousStore)
     }
     "PASS Scavenger searches and Secret Admirer guarantee by rank"
-    "PASS Prime Real Estate ordinary customer adjustment and starting rent by rank"
+    "PASS Prime Real Estate regular traffic, stocked showcase buyer and starting rent by rank"
 
     $hoarderDebris = $mod.GetType('TraitRanks.HoarderDebris')
     $progressLimit = $hoarderDebris.GetMethod('ProgressLimit', $static)
@@ -346,6 +356,7 @@ try {
         'HoarderDebris' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
+        'PrimeRealEstateShowcase+Forecast' = @([ClienteleUIManager].GetMethod('RefreshUI', $instance))
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
         'SynaprestEligibility+CureRandom' = @([HealthData].GetMethod('RemoveOneRandomAddiction'))
     }

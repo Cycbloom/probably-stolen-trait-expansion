@@ -177,8 +177,6 @@ namespace TraitRanks
         {
             // Vanilla already contributes one customer for every saved rank of Prime Real Estate.
             if (Core.Active3("prime_real_estate"))
-                count += 2;
-            else if (Core.Active("prime_real_estate"))
                 count++;
             return Core.Active("side_street") ? count - 1 : count;
         }
