@@ -32,14 +32,23 @@ try {
     foreach ($perk in [StartingPerkList]::AllPerkDefinitions()) {
         $originals.Add($perk.id, $perk.cost)
     }
+    $thirdIds = New-Object System.Collections.Generic.List[string]
     foreach ($rank in $ranks) {
         $id = $rankType.GetField('Id', $instance).GetValue($rank)
         $delta = $rankType.GetField('Delta', $instance).GetValue($rank)
+        $delta3 = $rankType.GetField('Delta3', $instance).GetValue($rank)
         if (!$originals.ContainsKey($id)) { throw "Unknown or duplicate rank $id" }
         if ($delta -eq 0) {
             if ($id -notin @('hoarder', 'prime_real_estate')) { throw "Unexpected zero cost delta for $id" }
         } elseif ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id])) {
             throw "Unexpected cost delta for $id"
+        }
+        if ($null -ne $delta3) {
+            if ($delta3 -eq 0) { throw "Zero level-3 delta for $id" }
+            if ($originals[$id] -ne 0 -and [Math]::Sign($delta3) -ne [Math]::Sign($originals[$id])) {
+                throw "Unexpected level-3 cost delta for $id"
+            }
+            $thirdIds.Add($id)
         }
         $originals.Remove($id)
     }
@@ -49,6 +58,14 @@ try {
         throw "Expected Alert, working_pipes, maimed, banned_commissary and illiterate to be the only perks without a second rank. Found: $($originals.Keys -join ', ')"
     }
     "PASS Native perk coverage ($($ranks.Count) upgrades; five perks remain single-rank)"
+
+    $expectedThird = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
+    $missingThird = @($expectedThird | Where-Object { $thirdIds -notcontains $_ })
+    $extraThird = @($thirdIds | Where-Object { $expectedThird -notcontains $_ })
+    if ($missingThird.Count -ne 0 -or $extraThird.Count -ne 0) {
+        throw "Unexpected level-3 coverage. Found: $($thirdIds -join ', ')"
+    }
+    "PASS Level-3 coverage ($($thirdIds.Count) perks: $($thirdIds -join ', '))"
 
     $cases = @{
         'NativeTuning' = $null

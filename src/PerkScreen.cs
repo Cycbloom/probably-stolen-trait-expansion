@@ -28,7 +28,8 @@ namespace TraitRanks
         [HarmonyPrefix]
         private static void Prefix(List<StartingPerk> ___sorted)
         {
-            ___sorted.RemoveAll(perk => Catalog.BySave.ContainsKey(perk.id));
+            ___sorted.RemoveAll(perk =>
+                Catalog.BySave.ContainsKey(perk.id) || Catalog.BySave3.ContainsKey(perk.id));
         }
     }
 
@@ -54,22 +55,26 @@ namespace TraitRanks
                 return;
             }
 
-            bool upgraded = ReferenceEquals(__1, rank.Upgrade);
-            if (!upgraded)
+            int level = ReferenceEquals(__1, rank.Third) ? 2
+                : (ReferenceEquals(__1, rank.Upgrade) ? 1 : 0);
+            if (level == 0)
                 DrawBadge(___frame, slot, "I", 3, 3, 16, 16, false, false);
 
-            GameObject button = DrawBadge(___frame, slot, upgraded ? "II" : "II+", 29, 2, 32, 23, true, upgraded);
+            string buttonText = level == 0 ? "II+" : (level == 1 ? (rank.HasThird ? "III+" : "II") : "III");
+            GameObject button = DrawBadge(___frame, slot, buttonText, 29, 2, 32, 23, true, level > 0);
             WildNetworkSlot target = button.AddComponent<WildNetworkSlot>();
             target.id = rank.Id;
-            target.onClick = ignored => Toggle(rank, __1);
+            target.onClick = ignored => Cycle(rank, __1);
             target.onHover = (ignored, inside) =>
             {
                 if (!NewGamePerksUI.IsOpen)
                     return;
                 if (inside)
                 {
-                    ModReflect.CallStatic(typeof(NewGamePerksUI), "ShowTooltip",
-                        upgraded ? rank.Upgrade : rank.Preview, null);
+                    StartingPerk preview = level == 0
+                        ? rank.Upgrade
+                        : (level == 1 && rank.HasThird ? rank.Preview3 : rank.Upgrade);
+                    ModReflect.CallStatic(typeof(NewGamePerksUI), "ShowTooltip", preview, null);
                 }
                 else
                 {
@@ -92,7 +97,7 @@ namespace TraitRanks
             return badge.gameObject;
         }
 
-        private static void Toggle(Rank rank, StartingPerk current)
+        private static void Cycle(Rank rank, StartingPerk current)
         {
             if (!NewGamePerksUI.IsOpen)
                 return;
@@ -101,8 +106,14 @@ namespace TraitRanks
             if (index < 0)
                 return;
 
-            selected[index] = ReferenceEquals(current, rank.Upgrade)
-                ? rank.Original : rank.Upgrade;
+            StartingPerk next;
+            if (ReferenceEquals(current, rank.Original))
+                next = rank.Upgrade;
+            else if (ReferenceEquals(current, rank.Upgrade))
+                next = rank.HasThird ? rank.Third : rank.Original;
+            else
+                next = rank.Original;
+            selected[index] = next;
             NewGameUIElements.PlayClick();
             ModReflect.CallStatic(typeof(NewGamePerksUI), "HideTooltip");
             ModReflect.CallStatic(typeof(NewGamePerksUI), "Rebuild");
@@ -139,8 +150,14 @@ namespace TraitRanks
             {
                 Rank rank;
                 if (System.Array.IndexOf(Catalog.RetiredUpgradeIds, perk.id) >= 0 ||
-                    Catalog.BySave.ContainsKey(perk.id))
+                    Catalog.BySave.ContainsKey(perk.id) ||
+                    Catalog.BySave3.ContainsKey(perk.id))
                     continue;
+                if (Catalog.ByBase.TryGetValue(perk.id, out rank) && Core.Active3(rank.Id))
+                {
+                    display.Add(rank.Third);
+                    continue;
+                }
                 display.Add(Catalog.ByBase.TryGetValue(perk.id, out rank) && Core.Active(rank.Id)
                     ? rank.Upgrade : perk);
             }

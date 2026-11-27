@@ -176,11 +176,11 @@ namespace TraitRanks
         [HarmonyPrefix]
         private static bool Prefix(string __0)
         {
-            if (__0 == "nicotine_addiction" && Core.Active("nicotine_addiction"))
+            if (__0 == "nicotine_addiction" && Core.Active3("nicotine_addiction"))
                 return false;
-            if (__0 == "alcohol_addiction" && Core.Active("alcohol_addiction"))
+            if (__0 == "alcohol_addiction" && Core.Active3("alcohol_addiction"))
                 return false;
-            if (__0 == "narcotic_addiction" && Core.Active("narcotic_addiction"))
+            if (__0 == "narcotic_addiction" && Core.Active3("narcotic_addiction"))
                 return false;
             return true;
         }

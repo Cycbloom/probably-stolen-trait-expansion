@@ -67,6 +67,36 @@ namespace TraitRanks
                 };
                 Catalog.ByBase.Add(rank.Id, rank);
                 Catalog.BySave.Add(rank.SaveId, rank);
+
+                if (rank.HasThird)
+                {
+                    int total3 = original.cost + rank.Delta3.Value;
+                    var tone3 = total3 < 0 ? StartingPerk.StartingPerkType.NEGATIVE : original.type;
+                    ModHelper.AddStartingPerk(Id, rank.SaveId3, total3, tone3,
+                        () => original.GetLocalizedDisplayName() + " III",
+                        () => original.GetLocalizedDescription() + "\n\nIII · " + rank.Effect3,
+                        null, null, 0, false);
+                    rank.Marker3 = StartingPerkList.GetModPerk(rank.SaveId3);
+                    rank.Third = new StartingPerk
+                    {
+                        id = original.id,
+                        cost = total3,
+                        type = tone3,
+                        maxSlot = slots,
+                        incompatiblePerks = original.incompatiblePerks,
+                        nameProvider = rank.Marker3.nameProvider,
+                        descriptionProvider = rank.Marker3.descriptionProvider
+                    };
+                    rank.Preview3 = new StartingPerk
+                    {
+                        id = original.id,
+                        cost = total3,
+                        type = tone3,
+                        nameProvider = rank.Marker3.nameProvider,
+                        descriptionProvider = () => UiText.UpgradeCost(rank.Delta3.Value) + "\n\n" + rank.Effect3
+                    };
+                    Catalog.BySave3.Add(rank.SaveId3, rank);
+                }
             }
             Log.Log("Registered " + Catalog.ByBase.Count + " starting perk upgrades.");
         }
@@ -77,6 +107,7 @@ namespace TraitRanks
             HoarderTools.Remove();
             Catalog.ByBase.Clear();
             Catalog.BySave.Clear();
+            Catalog.BySave3.Clear();
         }
 
         internal static bool Active(string id)
@@ -94,8 +125,30 @@ namespace TraitRanks
             foreach (StartingPerk perk in store.startingPerks)
             {
                 hasBase |= perk.id == id;
-                hasUpgrade |= perk.id == rank.SaveId;
+                hasUpgrade |= perk.id == rank.SaveId || (rank.HasThird && perk.id == rank.SaveId3);
                 if (hasBase && hasUpgrade)
+                    return true;
+            }
+            return false;
+        }
+
+        internal static bool Active3(string id)
+        {
+            Rank rank;
+            if (!Catalog.ByBase.TryGetValue(id, out rank) || !rank.HasThird)
+                return false;
+
+            PlayerStore store = PlayerStore.Instance;
+            if (store.startingPerks == null)
+                return false;
+
+            bool hasBase = false;
+            bool hasThird = false;
+            foreach (StartingPerk perk in store.startingPerks)
+            {
+                hasBase |= perk.id == id;
+                hasThird |= perk.id == rank.SaveId3;
+                if (hasBase && hasThird)
                     return true;
             }
             return false;
@@ -130,6 +183,12 @@ namespace TraitRanks
                     saved.Add(rank.Marker);
                     changed = true;
                 }
+                else if (Catalog.ByBase.TryGetValue(perk.id, out rank) && ReferenceEquals(perk, rank.Third))
+                {
+                    saved.Add(rank.Original);
+                    saved.Add(rank.Marker3);
+                    changed = true;
+                }
                 else
                 {
                     saved.Add(perk);
@@ -158,7 +217,8 @@ namespace TraitRanks
         {
             Rank rank;
             if (Catalog.ByBase.TryGetValue(__0, out rank) && !Core.Active(rank.Id))
-                PlayerStore.Instance.startingPerks.RemoveAll(perk => perk.id == rank.SaveId);
+                PlayerStore.Instance.startingPerks.RemoveAll(perk =>
+                    perk.id == rank.SaveId || perk.id == rank.SaveId3);
         }
     }
 }

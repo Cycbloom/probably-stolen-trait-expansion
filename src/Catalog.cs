@@ -9,21 +9,34 @@ namespace TraitRanks
         internal readonly int Delta;
         internal readonly string Chinese;
         internal readonly string English;
+        internal readonly int? Delta3;
+        internal readonly string Chinese3;
+        internal readonly string English3;
         internal StartingPerk Original;
         internal StartingPerk Upgrade;
         internal StartingPerk Preview;
+        internal StartingPerk Third;
+        internal StartingPerk Preview3;
         internal StartingPerk Marker;
+        internal StartingPerk Marker3;
 
-        internal Rank(string id, int delta, string chinese, string english)
+        internal Rank(string id, int delta, string chinese, string english,
+            int? delta3 = null, string chinese3 = null, string english3 = null)
         {
             Id = id;
             Delta = delta;
             Chinese = chinese;
             English = english;
+            Delta3 = delta3;
+            Chinese3 = chinese3;
+            English3 = english3;
         }
 
         internal string SaveId { get { return Core.Id + "." + Id + "_2"; } }
+        internal string SaveId3 { get { return Core.Id + "." + Id + "_3"; } }
+        internal bool HasThird { get { return Delta3.HasValue; } }
         internal string Effect { get { return Core.Chinese ? Chinese : English; } }
+        internal string Effect3 { get { return Core.Chinese ? Chinese3 : English3; } }
     }
 
     internal static class Catalog
@@ -52,9 +65,9 @@ namespace TraitRanks
             new Rank("diplomatic", 2, "交易声望加成从约 33% 提至 50%。", "The trade reputation bonus rises from about 33% to 50%."),
             new Rank("intimidating", 2, "犯罪安保压力的降低幅度从约 33% 提至 50%。", "The reduction in Security pressure from crimes rises to 50%."),
             new Rank("side_street", -1, "普通额外客流惩罚从 -1 增至 -2。", "The penalty to extra regular customers rises from −1 to −2."),
-            new Rank("nicotine_addiction", -1, "成瘾不会自然痊愈，也无法被黑色注射器治愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own and cannot be cured by a black injector. Withdrawal trade penalty is 10% instead of 8%."),
-            new Rank("narcotic_addiction", -1, "成瘾不会自然痊愈，也无法被黑色注射器治愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own and cannot be cured by a black injector. Withdrawal trade penalty is 10% instead of 8%."),
-            new Rank("alcohol_addiction", -1, "成瘾不会自然痊愈，也无法被黑色注射器治愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own and cannot be cured by a black injector. Withdrawal trade penalty is 10% instead of 8%."),
+            new Rank("nicotine_addiction", -1, "成瘾不会自然痊愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own. Withdrawal trade penalty is 10% instead of 8%.", -1, "成瘾同样无法被黑色注射器治愈。", "The addiction also cannot be cured by a black injector."),
+            new Rank("narcotic_addiction", -1, "成瘾不会自然痊愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own. Withdrawal trade penalty is 10% instead of 8%.", -1, "成瘾同样无法被黑色注射器治愈。", "The addiction also cannot be cured by a black injector."),
+            new Rank("alcohol_addiction", -1, "成瘾不会自然痊愈；戒断期交易惩罚 10%（原版 8%）。", "The addiction never clears on its own. Withdrawal trade penalty is 10% instead of 8%.", -1, "成瘾同样无法被黑色注射器治愈。", "The addiction also cannot be cured by a black injector."),
             new Rank("secret_admirer", 1, "每日收到礼物的概率提高约 50%，上限 100%。", "Daily gift chance rises by about 50%, up to 100%."),
             new Rank("colorful_character", 2, "额外天赋栏位从 3 个增至 5 个。", "Extra trait slots increase from 3 to 5."),
             new Rank("blackmail", -1, "每次勒索金额提高 50%。", "Each blackmail demand costs 50% more."),
@@ -89,5 +102,6 @@ namespace TraitRanks
 
         internal static readonly Dictionary<string, Rank> ByBase = new Dictionary<string, Rank>(StringComparer.Ordinal);
         internal static readonly Dictionary<string, Rank> BySave = new Dictionary<string, Rank>(StringComparer.Ordinal);
+        internal static readonly Dictionary<string, Rank> BySave3 = new Dictionary<string, Rank>(StringComparer.Ordinal);
     }
 }
