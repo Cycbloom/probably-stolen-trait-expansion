@@ -47,7 +47,7 @@ namespace TraitRanks
             new Rank("convict", -1, "安保初始声望 -45，举报奖励降至 62.5%。", "Starting Security reputation is −45. Report rewards fall to 62.5%."),
             new Rank("model_citizen", 1, "安保初始声望 +35，举报奖励升至 200%。", "Starting Security reputation is +35. Report rewards rise to 200%."),
             new Rank("well_connected", 2, "所有阵营初始声望加成从 +15 提至 +20。", "Starting reputation bonus rises from +15 to +20 with every faction."),
-            new Rank("public_enemy", -1, "所有阵营初始声望惩罚从 -15 增至 -23。", "Starting reputation penalty rises from −15 to −23 with every faction."),
+            new Rank("public_enemy", -2, "所有阵营初始声望惩罚从 -15 增至 -25。", "Starting reputation penalty rises from −15 to −25 with every faction."),
             new Rank("sawyer_crew", 1, "索耶的清洁服务在店铺被破坏后仍免费。", "Sawyer's janitorial service stays free after vandalism."),
             new Rank("diplomatic", 2, "交易声望加成从约 33% 提至 50%。", "The trade reputation bonus rises from about 33% to 50%."),
             new Rank("intimidating", 2, "犯罪安保压力的降低幅度从约 33% 提至 50%。", "The reduction in Security pressure from crimes rises to 50%."),
@@ -58,7 +58,7 @@ namespace TraitRanks
             new Rank("secret_admirer", 1, "每日收到礼物的概率提高约 50%，上限 100%。", "Daily gift chance rises by about 50%, up to 100%."),
             new Rank("colorful_character", 2, "额外天赋栏位从 3 个增至 5 个。", "Extra trait slots increase from 3 to 5."),
             new Rank("blackmail", -1, "每次勒索金额提高 50%。", "Each blackmail demand costs 50% more."),
-            new Rank("blabbermouth", -1, "黑市与革命声望正收益只剩 25%，犯罪安保压力提高 50%。", "Keep only 25% of positive Black Market and Revolution reputation gains. Crime adds 50% more Security pressure."),
+            new Rank("blabbermouth", -2, "黑市与革命声望正收益只剩 33%，犯罪安保压力提高 50%。", "Keep only 33% of positive Black Market and Revolution reputation gains. Crime adds 50% more Security pressure."),
             new Rank("minimalist", -1, "主物品栏宽度从 20 格缩至 18 格。", "Main inventory width drops from 20 to 18."),
             new Rank("ascetic", -1, "主物品栏宽度从 16 格缩至 14 格。", "Main inventory width drops from 16 to 14."),
             new Rank("sentinel", -2, "延误注射时，每晚额外累积 1 点哨兵损伤。", "An overdue injection adds one extra point of Sentinel damage each night."),
@@ -77,14 +77,14 @@ namespace TraitRanks
             new Rank("careful_scavenger", 1, "依然免受搜寻伤害，搜寻次数只减少 1 次。", "Keep scavenging wound immunity and lose only one attempt."),
             new Rank("sycophant", 1, "上层初始声望 +20、正声望收益 +35%、顾客预算 +15%。", "Upper Levels start at +20 reputation, with +35% positive reputation gains and +15% client budgets."),
             new Rank("awful_negotiator", -2, "原版交易价格惩罚从 5% 增至 8%。", "The original trade price penalty rises from 5% to 8%."),
-            new Rank("hoarder", 0, "开局垃圾堆保留；休息堆与服务堆各需 15 次清运，工具堆需撬棍、剪线钳、焊枪、螺丝刀和便携式 X 射线扫描仪各用一次。", "Keep the starting debris piles. The rest and service piles each need 15 nights; the tool pile needs a crowbar, wire cutter, welder, screwdriver and portable X-ray scanner."),
+            new Rank("hoarder", 0, "开局垃圾堆保留；休息堆与服务堆各需 15 次清运，工具堆需撬棍、剪线钳、焊枪、螺丝刀和手电筒各用一次。", "Keep the starting debris piles. The rest and service piles each need 15 nights; the tool pile needs a crowbar, wire cutter, welder, screwdriver and flashlight."),
             new Rank("makeshift_reactor", 1, "反应堆每晚发电量提高 50%（向下取整）。", "Reactor overnight generation rises by 50%, rounded down."),
             new Rank("short_sleeper", 2, "夜间外出后，次日额外增加 1 名普通顾客。", "After an outing, gain one extra regular customer the next day."),
             new Rank("prime_real_estate", 2, "普通额外客流变为 +2，初始房租加价变为 100。", "Gain two extra regular customers. Starting rent surcharge rises to 100."),
             new Rank("vending", 1, "开局售货机的初始补货额度从 50 提升至 75。", "Starting vending machine restock credit rises from 50 to 75."),
             new Rank("revolution_sympathizer", 1, "革命阵营初始声望加成从 +25 提至 +30。", "Starting Revolution reputation bonus rises from +25 to +30."),
             new Rank("degenerative_osteoarthritis", -1, "拾荒次数每 5 天下降一次（原为 7 天）。", "Scavenging attempts decline every five days instead of seven."),
-            new Rank("known_snitch", -1, "革命与黑市初始声望惩罚从 -10 增至 -15。", "Starting Revolution and Black Market reputation penalties rise from −10 to −15.")
+            new Rank("known_snitch", -2, "革命与黑市初始声望惩罚从 -10 增至 -20。", "Starting Revolution and Black Market reputation penalties rise from −10 to −20.")
         };
 
         internal static readonly Dictionary<string, Rank> ByBase = new Dictionary<string, Rank>(StringComparer.Ordinal);

@@ -21,11 +21,11 @@ namespace TraitRanks
             if (Core.Active("revolution_sympathizer")) StoreReputation.ModReputationRaw("FACTION_REVOLUTION", 5);
             if (Core.Active("known_snitch"))
             {
-                StoreReputation.ModReputationRaw("FACTION_REVOLUTION", -5);
-                StoreReputation.ModReputationRaw("FACTION_BLACK_MARKET", -5);
+                StoreReputation.ModReputationRaw("FACTION_REVOLUTION", -10);
+                StoreReputation.ModReputationRaw("FACTION_BLACK_MARKET", -10);
             }
             int connections = Core.Active("well_connected") ? 5 : 0;
-            if (Core.Active("public_enemy")) connections -= 8;
+            if (Core.Active("public_enemy")) connections -= 10;
             if (connections != 0)
             {
                 foreach (StoreReputation faction in store.storeReputations)
@@ -176,7 +176,7 @@ namespace TraitRanks
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "screwdriver", "scrap_metal" },
-                { "xray_scanner", "common_electronic" }
+                { "flashlight", "common_electronic" }
             };
 
         [HarmonyPrefix]

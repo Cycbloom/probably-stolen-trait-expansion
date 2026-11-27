@@ -48,7 +48,7 @@ namespace TraitRanks
             { ModReflect.Target(typeof(BargainUIManager), "ComputeRepPer1000Credits"), new[]
                 { new Change(1.33, 1.5, "diplomatic") } },
             { ModReflect.Target(typeof(StoreReputation), "ModReputation", new[] { typeof(double) }), new[]
-                { new Change(0.5, 0.25, "blabbermouth"), new Change(1.25, 1.35, "sycophant") } },
+                { new Change(0.5, 0.33, "blabbermouth"), new Change(1.25, 1.35, "sycophant") } },
             { ModReflect.Target(typeof(StoreClient), "ApplyBudgetModifier"), new[]
                 { new Change(0.10000000149011612, 0.15, "sycophant", null) } },
             { ModReflect.Target(typeof(SecData), "CommitCrime"), new[]

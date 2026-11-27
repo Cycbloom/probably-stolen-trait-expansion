@@ -3,7 +3,7 @@
   <ID>traitranks</ID>
   <Name>特质进阶 · Trait Ranks</Name>
   <Author>local</Author>
-  <ModVersion>1.3.0</ModVersion>
+  <ModVersion>1.3.1</ModVersion>
   <Description>为开局的 43 项原版天赋加入二级效果，警觉、管道畅通、肢体残缺、被配给站拒之门外与文盲保留一级。在已选栏点击 II 升级，再点可降回 I 级。</Description>
   <GameVersions><Version>1.0.0.16</Version></GameVersions>
   <Prerequisites />
