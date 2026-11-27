@@ -33,33 +33,49 @@ try {
         $originals.Add($perk.id, $perk.cost)
     }
     $thirdIds = New-Object System.Collections.Generic.List[string]
+    $expectedTotals = @{ colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
+    $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
+    $expectedThirdTotals = @{
+        nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
+        saving = 3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3
+    }
     foreach ($rank in $ranks) {
         $id = $rankType.GetField('Id', $instance).GetValue($rank)
         $delta = $rankType.GetField('Delta', $instance).GetValue($rank)
         $delta3 = $rankType.GetField('Delta3', $instance).GetValue($rank)
         if (!$originals.ContainsKey($id)) { throw "Unknown or duplicate rank $id" }
+        if ($expectedTotals.ContainsKey($id) -and $originals[$id] + $delta -ne $expectedTotals[$id]) {
+            throw "Unexpected total cost for $id"
+        }
         if ($delta -eq 0) {
             if ($id -notin @('hoarder', 'prime_real_estate')) { throw "Unexpected zero cost delta for $id" }
         } elseif ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id])) {
             throw "Unexpected cost delta for $id"
         }
         if ($null -ne $delta3) {
-            if ($delta3 -eq 0) { throw "Zero level-3 delta for $id" }
+            if ($delta3 -eq 0 -and $id -ne 'prime_real_estate') { throw "Zero level-3 delta for $id" }
             if ($originals[$id] -ne 0 -and [Math]::Sign($delta3) -ne [Math]::Sign($originals[$id])) {
                 throw "Unexpected level-3 cost delta for $id"
+            }
+            $original = [StartingPerk]::new()
+            $original.cost = $originals[$id]
+            $rankType.GetField('Original', $instance).SetValue($rank, $original)
+            if ($rankType.GetProperty('ThirdCost', $instance).GetValue($rank) -ne $expectedThirdTotals[$id]) {
+                throw "Unexpected total cost for $id III"
             }
             $thirdIds.Add($id)
         }
         $originals.Remove($id)
     }
-    $singleRank = @([StartingPerkList]::ALERT, 'working_pipes', 'maimed', 'banned_commissary', 'illiterate')
+    $singleRank = @([StartingPerkList]::ALERT, 'maimed', 'banned_commissary', 'illiterate',
+        'short_sleeper', 'minimalist', 'ascetic', 'tapehead', 'makeshift_reactor')
     $missing = @($singleRank | Where-Object { !$originals.ContainsKey($_) })
     if ($originals.Count -ne $singleRank.Count -or $missing.Count -ne 0) {
-        throw "Expected Alert, working_pipes, maimed, banned_commissary and illiterate to be the only perks without a second rank. Found: $($originals.Keys -join ', ')"
+        throw "Unexpected single-rank perks. Found: $($originals.Keys -join ', ')"
     }
-    "PASS Native perk coverage ($($ranks.Count) upgrades; five perks remain single-rank)"
+    "PASS Native perk coverage ($($ranks.Count) upgrades, $($singleRank.Count) single-rank perks)"
 
-    $expectedThird = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
+    $expectedThird = @($expectedThirdTotals.Keys)
     $missingThird = @($expectedThird | Where-Object { $thirdIds -notcontains $_ })
     $extraThird = @($thirdIds | Where-Object { $expectedThird -notcontains $_ })
     if ($missingThird.Count -ne 0 -or $extraThird.Count -ne 0) {
@@ -67,10 +83,222 @@ try {
     }
     "PASS Level-3 coverage ($($thirdIds.Count) perks: $($thirdIds -join ', '))"
 
+    $hasThird = $rankType.GetProperty('HasThird', $instance)
+    $getNext = $mod.GetType('TraitRanks.PerkBadge').GetMethod('GetNextRank', $static)
+    foreach ($rank in $ranks) {
+        $original = [StartingPerk]::new()
+        $second = [StartingPerk]::new()
+        $third = if ($hasThird.GetValue($rank)) { [StartingPerk]::new() } else { $null }
+        $rankType.GetField('Upgrade', $instance).SetValue($rank, $second)
+        $rankType.GetField('Third', $instance).SetValue($rank, $third)
+        if ($null -ne $getNext.Invoke($null, @($rank, $null)) -or
+            ![object]::ReferenceEquals($second, $getNext.Invoke($null, @($rank, $original))) -or
+            ![object]::ReferenceEquals($third, $getNext.Invoke($null, @($rank, $second))) -or
+            $null -ne $getNext.Invoke($null, @($rank, $third))) {
+            throw "Unexpected available upgrade for $($rankType.GetField('Id', $instance).GetValue($rank))"
+        }
+    }
+    "PASS Available grid rank progression ($($ranks.Count) perks)"
+    $supplierType = $mod.GetType('TraitRanks.AddictionSuppliers')
+    $stockForDay = $supplierType.GetMethod('StockForDay', $static)
+    for ($week = 0; $week -lt 7; $week++) {
+        $expectedStock = [Math]::Min(6, 2 + $week)
+        foreach ($dayInWeek in 2, 4, 6) {
+            if ($stockForDay.Invoke($null, @([int]($week * 7 + $dayInWeek))) -ne $expectedStock) {
+                throw "Unexpected addiction supplier stock in week $($week + 1)"
+            }
+        }
+    }
+    $supplierDays = @($supplierType.GetField('Suppliers', $static).GetValue($null) |
+        ForEach-Object { $_.GetType().GetField('VisitDay', $instance).GetValue($_) })
+    if ($supplierDays.Count -ne 3 -or (@($supplierDays | Sort-Object -Unique)).Count -ne 3 -or
+        @($supplierDays | Where-Object { $_ -lt 1 -or $_ -gt 7 }).Count -ne 0) {
+        throw "Addiction supplier visit days must be distinct. Found: $($supplierDays -join ', ')"
+    }
+    "PASS Addiction supplier stock growth and staggered visits"
+
+    $supplierUnitPrice = $supplierType.GetMethod('SupplierUnitPrice', $static)
+    foreach ($penalty in @(0, 8, 10, 18, 30)) {
+        $price = $supplierUnitPrice.Invoke($null, @([long]100, $penalty))
+        if ($price -ne (100 + $penalty)) { throw "Unexpected supplier price at $penalty% addiction penalty" }
+    }
+    $cigarettePrice = $supplierUnitPrice.Invoke($null, @([long]100, 10))
+    $wholesaler = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([StoreClient])
+    $wholesaler.SetWholesale(15)
+    if ([RNG]::CalculatePercentageOff([int](2 * $cigarettePrice), $wholesaler.wholesaleDiscount) -ne 187) {
+        throw 'Expected the wholesale discount to apply after the addiction penalty'
+    }
+    "PASS Addiction supplier prices include the active penalty before wholesale discount"
+
+    $mindType = $mod.GetType('TraitRanks.RankedMindReprogrammer')
+    $pricePatch = $mindType.GetNestedType('GetCost', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
+    $startRemoval = $mindType.GetMethod('Prefix', $static)
+    $finishRemoval = $mindType.GetMethod('Finalizer', $static)
+    $allowRemoval = $mod.GetType('TraitRanks.LockedAddictionRemoval').GetMethod('Prefix', $static)
+    $synaprest = $mod.GetType('TraitRanks.SynaprestEligibility')
+    $canUseSynaprest = $synaprest.GetMethod('Postfix', $static)
+    $filterSynaprest = $synaprest.GetMethod('FilterCurable', $static)
+    $registry = $mod.GetType('TraitRanks.Catalog').GetField('ByBase', $static).GetValue($null)
+    $storeField = [PlayerStore].GetField('instance', $static)
+    $previousStore = $storeField.GetValue($null)
+    $store = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([PlayerStore])
+    $store.startingPerks = [System.Collections.Generic.List[StartingPerk]]::new()
+    $store.healthData = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([HealthData])
+    $storeField.SetValue($null, $store)
+    try {
+        $args = [object[]]@([HealthData]::CanUseSynaprest())
+        $canUseSynaprest.Invoke($null, $args)
+        if ($args[0]) { throw 'Synaprest was available with no addictions' }
+        foreach ($rank in $ranks) {
+            $id = $rankType.GetField('Id', $instance).GetValue($rank)
+            if ($id -notin $addictionIds) { continue }
+            $registry.Add($id, $rank)
+            $original = $rankType.GetField('Original', $instance).GetValue($rank)
+            $original.id = $id
+            $marker = [StartingPerk]::new()
+            $marker.id = "traitranks.$($id)_2"
+            $store.startingPerks.Add($original)
+            $store.startingPerks.Add($marker)
+            $args = [object[]]@([HealthData]::CanUseSynaprest())
+            $canUseSynaprest.Invoke($null, $args)
+            if (!$args[0]) { throw "Synaprest could not cure $id II" }
+            $args = [object[]]@($original, [int]1)
+            $pricePatch.Invoke($null, $args)
+            if ($args[1] -ne 2) { throw "Expected two charges for $id II" }
+
+            $marker.id = "traitranks.$($id)_3"
+            $args = [object[]]@($original, [int]1)
+            $pricePatch.Invoke($null, $args)
+            if ($args[1] -ne 3 -or $allowRemoval.Invoke($null, @($id))) {
+                throw "Expected three charges and ordinary removal blocked for $id III"
+            }
+            $args = [object[]]@([HealthData]::CanUseSynaprest())
+            $canUseSynaprest.Invoke($null, $args)
+            if ($args[0]) { throw "Synaprest was available with only $id III" }
+
+            $gambling = [StartingPerk]::new()
+            $gambling.id = 'gambling_addiction'
+            $store.startingPerks.Add($gambling)
+            $args = [object[]]@([HealthData]::CanUseSynaprest())
+            $canUseSynaprest.Invoke($null, $args)
+            $candidates = $filterSynaprest.Invoke($null, @(,$store.healthData.GetAddictions()))
+            if (!$args[0] -or $candidates.Count -ne 1 -or $candidates[0] -ne $gambling.id) {
+                throw "Synaprest did not restrict mixed addictions to curable candidates with $id III"
+            }
+            [void]$store.startingPerks.Remove($gambling)
+
+            $state = [object[]]@($original, $null)
+            $startRemoval.Invoke($null, $state)
+            try {
+                if (!$allowRemoval.Invoke($null, @($id))) {
+                    throw "Mind Reprogrammer could not remove $id III"
+                }
+                $store.startingPerks.Clear()
+                $args = [object[]]@($original, [int]1)
+                $pricePatch.Invoke($null, $args)
+                if ($args[1] -ne 3) { throw "Lost the original charge cost after removing $id III" }
+            }
+            finally {
+                $finishRemoval.Invoke($null, @($state[1]))
+            }
+        }
+    }
+    finally {
+        $registry.Clear()
+        $storeField.SetValue($null, $previousStore)
+    }
+    "PASS Mind Reprogrammer addiction charges and removal scope"
+    "PASS Synaprest eligibility and curable candidate filtering"
+
+    $guardActivation = $synaprest.GetNestedType('GuardActivation', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
+    $injector = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
+    $activation = @{ Allowed = $false; Count = 0 }
+    $injector.mayActivateSlotItemFunc = [Func[GameItem, GameInventory, SlotMarker, bool]]{ $activation.Allowed }
+    $injector.onActivateSlotItemFunc = [Action[GameItem, GameInventory, SlotMarker]]{ $activation.Count++ }
+    $guardActivation.Invoke($null, @($injector))
+    $injector.onActivateSlotItemFunc.Invoke($injector, $null, $null)
+    if ($activation.Count -ne 0) { throw 'Ineligible Synaprest still ran the native consume action' }
+    $activation.Allowed = $true
+    $injector.onActivateSlotItemFunc.Invoke($injector, $null, $null)
+    if ($activation.Count -ne 1) { throw 'Eligible Synaprest did not run the native consume action' }
+    "PASS Synaprest activation checks eligibility before consuming"
+
+    $admirerChance = $mod.GetType('TraitRanks.AdmirerGiftChance').GetMethod('Postfix', $static)
+    $scavengerBonus = $mod.GetType('TraitRanks.NativeTuning').GetMethod('ChooseInt', $static)
+    $customerCount = $mod.GetType('TraitRanks.CustomerTraffic').GetMethod('ApplyRankAdjustments', $static)
+    $startingBonuses = $mod.GetType('TraitRanks.StartingBonuses').GetMethod('Postfix', $static)
+    $store.storeClientManager = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([StoreClientManager])
+    $storeField.SetValue($null, $store)
+    try {
+        $store.startingPerks.Clear()
+        foreach ($rank in $ranks) {
+            $id = $rankType.GetField('Id', $instance).GetValue($rank)
+            if ($id -notin @('proficient_scavenger', 'secret_admirer', 'prime_real_estate')) { continue }
+            $registry.Add($id, $rank)
+            $base = [StartingPerk]::new()
+            $base.id = $id
+            $store.startingPerks.Add($base)
+        }
+        $scavengerMarker = [StartingPerk]::new()
+        $admirerMarker = [StartingPerk]::new()
+        $primeMarker = [StartingPerk]::new()
+        $store.startingPerks.Add($scavengerMarker)
+        $store.startingPerks.Add($admirerMarker)
+        $store.startingPerks.Add($primeMarker)
+        for ($level = 1; $level -le 3; $level++) {
+            $scavengerMarker.id = "traitranks.proficient_scavenger_$level"
+            $admirerMarker.id = "traitranks.secret_admirer_$level"
+            $primeMarker.id = "traitranks.prime_real_estate_$level"
+            # A baseline of two plus the vanilla Prime Real Estate bonus gives three.
+            if ($customerCount.Invoke($null, @(3)) -ne (2 + $level)) {
+                throw "Unexpected regular customer count at Prime Real Estate level $level"
+            }
+            $store.rentValue = 75
+            $startingBonuses.Invoke($null, @())
+            if ($store.rentValue -ne @(75, 175, 300)[$level - 1]) {
+                throw "Unexpected initial rent surcharge at Prime Real Estate level $level"
+            }
+            if ($scavengerBonus.Invoke($null, @(2, 'proficient_scavenger', 3)) -ne ($level + 1)) {
+                throw "Unexpected extra searches at level $level"
+            }
+            foreach ($misses in @(0, 3, 4, 5, 0)) {
+                $store.storeClientManager.secretAdmirerDaysWithoutGift = $misses
+                $baseChance = [StartingPerkContent]::GetSecretAdmirerChance()
+                $expected = if ($level -eq 3 -and $misses -ge 4) { 100 }
+                    elseif ($level -ge 2) { [RNG]::MultiplyAndRound($baseChance, 1.5, $false) }
+                    else { $baseChance }
+                $args = [object[]]@($baseChance)
+                $admirerChance.Invoke($null, $args)
+                if ($args[0] -ne $expected) {
+                    throw "Unexpected gift chance at level $level after $misses missed openings"
+                }
+            }
+        }
+    }
+    finally {
+        $registry.Clear()
+        $storeField.SetValue($null, $previousStore)
+    }
+    "PASS Scavenger searches and Secret Admirer guarantee by rank"
+    "PASS Prime Real Estate ordinary customer adjustment and starting rent by rank"
+
+    $sentinelWarning = $mod.GetType('TraitRanks.SentinelNightWarning').GetMethod('Prefix', $static)
+    $health = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([HealthData])
+    $health.sentinelPool = 19
+    for ($day = 0; $day -le 7; $day++) {
+        $health.daysSinceSentinelInjection = $day
+        if ($sentinelWarning.Invoke($null, @($health)) -ne ($day -ge 6)) {
+            throw "Unexpected Sentinel night warning on day $day since injection"
+        }
+    }
+    "PASS Sentinel warning begins one night before overdue damage"
+
     $cases = @{
         'NativeTuning' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
+        'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
+        'SynaprestEligibility+CureRandom' = @([HealthData].GetMethod('RemoveOneRandomAddiction'))
     }
     $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',
         [type[]]@([Reflection.MethodBase], [Reflection.Emit.ILGenerator]))

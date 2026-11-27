@@ -3,8 +3,8 @@
   <ID>traitranks</ID>
   <Name>特质进阶 · Trait Ranks</Name>
   <Author>local</Author>
-  <ModVersion>1.6.0</ModVersion>
-  <Description>为开局的 43 项原版天赋加入二级效果，警觉、管道畅通、肢体残缺、被配给站拒之门外与文盲保留一级。在已选栏点击 II 升级，再点可降回 I 级。</Description>
+  <ModVersion>1.9.4</ModVersion>
+  <Description>为 39 项原版开局天赋加入二级效果，节俭、黄金地段、熟练拾荒者、神秘仰慕者和三种成瘾另有三级。选择特性后，在可用特性的原格点击升级。</Description>
   <GameVersions><Version>1.0.0.16</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>TraitRanks.dll</Assembly></Assemblies>

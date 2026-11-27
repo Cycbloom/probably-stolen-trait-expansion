@@ -37,11 +37,12 @@ namespace TraitRanks
     internal static class PerkBadge
     {
         private static readonly Color32 Gold = new Color32(255, 211, 123, 255);
+        private static readonly Color32 RankText = new Color32(188, 218, 220, 255);
         private static readonly Color32 Ink = new Color32(27, 31, 35, 255);
 
         [HarmonyPostfix]
         private static void Postfix(RectTransform __0, StartingPerk __1, bool __4,
-            NewGamePerksFrame ___frame)
+            NewGamePerksFrame ___frame, bool ___firstRun)
         {
             Rank rank;
             if (__0.childCount == 0 ||
@@ -49,55 +50,81 @@ namespace TraitRanks
                 return;
 
             Transform slot = __0.GetChild(__0.childCount - 1);
-            if (!__4 || rank == null)
+            if (rank == null || __4 || ___firstRun)
             {
-                DrawBadge(___frame, slot, "I", 44, 3, 16, 16, false, false);
+                DrawBadge(___frame, slot, rank, __1);
                 return;
             }
 
-            int level = ReferenceEquals(__1, rank.Third) ? 2
-                : (ReferenceEquals(__1, rank.Upgrade) ? 1 : 0);
-            if (level == 0)
-                DrawBadge(___frame, slot, "I", 3, 3, 16, 16, false, false);
+            StartingPerk current = NewGameData.Instance.startingPerks.Find(perk => perk.id == rank.Id);
+            StartingPerk next = GetNextRank(rank, current);
+            if (next == null)
+            {
+                DrawBadge(___frame, slot, rank, current);
+                return;
+            }
 
-            string buttonText = level == 0 ? "II+" : (level == 1 ? (rank.HasThird ? "III+" : "II") : "III");
-            GameObject button = DrawBadge(___frame, slot, buttonText, 29, 2, 32, 23, true, level > 0);
-            WildNetworkSlot target = button.AddComponent<WildNetworkSlot>();
-            target.id = rank.Id;
-            target.onClick = ignored => Cycle(rank, __1);
+            DrawBadge(___frame, slot, rank, next);
+            slot.GetComponent<CanvasGroup>().alpha = 1f;
+            Image background = slot.GetComponent<Image>();
+            Image icon = slot.Find("icon").GetComponent<Image>();
+            icon.color = NewGameStyle.PerkColor(next.type);
+
+            WildNetworkSlot target = slot.GetComponent<WildNetworkSlot>();
+            StartingPerk preview = ReferenceEquals(next, rank.Third) ? rank.Preview3 : rank.Preview;
+            target.onClick = ignored => Upgrade(current, next);
             target.onHover = (ignored, inside) =>
             {
                 if (!NewGamePerksUI.IsOpen)
                     return;
+                background.sprite = inside ? ___frame.perkSlotHover : ___frame.perkSlotNormal;
                 if (inside)
-                {
-                    StartingPerk preview = level == 0
-                        ? rank.Upgrade
-                        : (level == 1 && rank.HasThird ? rank.Preview3 : rank.Upgrade);
                     ModReflect.CallStatic(typeof(NewGamePerksUI), "ShowTooltip", preview, null);
-                }
                 else
-                {
                     ModReflect.CallStatic(typeof(NewGamePerksUI), "HideTooltip");
-                }
             };
         }
 
-        private static GameObject DrawBadge(NewGamePerksFrame frame, Transform slot, string text,
-            float x, float y, float width, float height, bool clickable, bool filled)
+        private static StartingPerk GetNextRank(Rank rank, StartingPerk current)
         {
-            RectTransform badge = NewGameUIElements.NewRect(slot, "traitranks_badge", x, y, width, height);
-            Image background = badge.gameObject.AddComponent<Image>();
-            background.raycastTarget = clickable;
-            background.color = filled ? Gold : Ink;
-            TextMeshProUGUI label = NewGameUIElements.NewText(frame, badge, "rank", 0, 0, width, height,
-                FontLoader.FontRole.Lubrifont, clickable ? 17 : 12, filled ? Ink : Gold,
-                TextAlignmentOptions.Center, false);
-            label.text = text;
-            return badge.gameObject;
+            if (current == null || ReferenceEquals(current, rank.Third))
+                return null;
+            if (ReferenceEquals(current, rank.Upgrade))
+                return rank.HasThird ? rank.Third : null;
+            return rank.Upgrade;
         }
 
-        private static void Cycle(Rank rank, StartingPerk current)
+        internal static string LevelLabel(Rank rank, StartingPerk perk)
+        {
+            if (rank == null || perk == null)
+                return "I";
+            if (ReferenceEquals(perk, rank.Third))
+                return "III";
+            return ReferenceEquals(perk, rank.Upgrade) ? "II" : "I";
+        }
+
+        private static void DrawBadge(NewGamePerksFrame frame, Transform slot, Rank rank, StartingPerk perk)
+        {
+            string text = LevelLabel(rank, perk);
+            float width = text == "I" ? 16 : 24;
+            RectTransform badge = NewGameUIElements.NewRect(slot, "traitranks_badge", 60 - width, 3, width, 16);
+            Image background = badge.gameObject.AddComponent<Image>();
+            background.raycastTarget = false;
+            TextMeshProUGUI label = NewGameUIElements.NewText(frame, badge, "rank", 0, 0, width, 16,
+                FontLoader.FontRole.Lubrifont, 12, RankText, TextAlignmentOptions.Center, false);
+            label.text = text;
+            StyleBadge(rank, perk, background, label);
+        }
+
+        internal static void StyleBadge(Rank rank, StartingPerk perk, Image background, TMP_Text label)
+        {
+            bool highest = rank != null && perk != null &&
+                ReferenceEquals(perk, rank.HasThird ? rank.Third : rank.Upgrade);
+            background.color = highest ? Gold : Ink;
+            label.color = highest ? Ink : RankText;
+        }
+
+        private static void Upgrade(StartingPerk current, StartingPerk next)
         {
             if (!NewGamePerksUI.IsOpen)
                 return;
@@ -106,17 +133,64 @@ namespace TraitRanks
             if (index < 0)
                 return;
 
-            StartingPerk next;
-            if (ReferenceEquals(current, rank.Original))
-                next = rank.Upgrade;
-            else if (ReferenceEquals(current, rank.Upgrade))
-                next = rank.HasThird ? rank.Third : rank.Original;
-            else
-                next = rank.Original;
             selected[index] = next;
             NewGameUIElements.PlayClick();
             ModReflect.CallStatic(typeof(NewGamePerksUI), "HideTooltip");
             ModReflect.CallStatic(typeof(NewGamePerksUI), "Rebuild");
+        }
+    }
+
+    [HarmonyPatch(typeof(AdvCalendarUIManager), "OnStatusButtonClicked")]
+    internal static class CalendarRankBadges
+    {
+        private const string BadgeName = "traitranks_status_badge";
+
+        [HarmonyPostfix]
+        private static void Postfix(AdvCalendarUIManager __instance)
+        {
+            Transform container = __instance.activePerksContainer.transform;
+            foreach (Transform slot in container)
+            {
+                StartingPerkElement element = slot.GetComponent<StartingPerkElement>();
+                if (element == null || element.perk == null || slot.Find(BadgeName) != null)
+                    continue;
+
+                Rank rank;
+                Catalog.ByBase.TryGetValue(element.perk.id, out rank);
+                AddBadge(slot, rank, element.perk, __instance.currentCreditTMP);
+            }
+        }
+
+        private static void AddBadge(Transform slot, Rank rank, StartingPerk perk, TMP_Text fontSource)
+        {
+            var badge = new GameObject(BadgeName, typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)badge.transform;
+            rect.SetParent(slot, false);
+            rect.anchorMin = new Vector2(0.56f, 0.67f);
+            rect.anchorMax = new Vector2(0.98f, 0.98f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            Image background = badge.GetComponent<Image>();
+            background.raycastTarget = false;
+
+            var text = new GameObject("rank", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var textRect = (RectTransform)text.transform;
+            textRect.SetParent(rect, false);
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
+            TextMeshProUGUI label = text.GetComponent<TextMeshProUGUI>();
+            if (fontSource != null)
+                label.font = fontSource.font;
+            label.text = PerkBadge.LevelLabel(rank, perk);
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableWordWrapping = false;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 6;
+            label.fontSizeMax = 18;
+            label.raycastTarget = false;
+            PerkBadge.StyleBadge(rank, perk, background, label);
         }
     }
 

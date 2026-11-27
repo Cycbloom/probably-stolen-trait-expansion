@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
 
@@ -12,9 +13,9 @@ namespace TraitRanks
         private static void Postfix()
         {
             PlayerStore store = PlayerStore.Instance;
-            if (Core.Active("saving")) store.playerCash += 150;
+            if (Core.Active("saving")) store.playerCash += Core.Active3("saving") ? 200 : 100;
             if (Core.Active("bad_lease")) store.rentValue += 40;
-            if (Core.Active("prime_real_estate")) store.rentValue += 125;
+            if (Core.Active("prime_real_estate")) store.rentValue += Core.Active3("prime_real_estate") ? 225 : 100;
             if (Core.Active("convict")) StoreReputation.ModReputationRaw("FACTION_SECURITY", -15);
             if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 5);
             if (Core.Active("sycophant")) StoreReputation.ModReputationRaw("FACTION_UPPER_LEVEL", 5);
@@ -34,25 +35,93 @@ namespace TraitRanks
 
             if (Core.Active("lucky")) store.healthData.luck += 10;
             if (Core.Active("unlucky")) store.healthData.luck -= 10;
-            if (Core.Active("sentinel")) store.healthData.sentinelPool = 19;
-            if (Core.Active("handy"))
+            if (Core.Active("sentinel"))
             {
-                Give("screwdriver");
-                Give("crowbar");
+                store.healthData.sentinelPool = 19;
+                GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuiltItemHelper.CreateRealGenuineInjector());
             }
-            if (Core.Active("tapehead"))
+            if (Core.Active(Catalog.WorkingPipesId))
             {
-                Give("cassette8d");
-                Give("cassette9d");
+                Give("uv_filter");
+                Give("aquascan");
             }
+            if (Core.Active("vending"))
+                UpgradeStartingVendingMachine();
+            AddictionSuppliers.GiveStartingItems();
             HoarderTools.Sync();
         }
 
-        private static void Give(string id)
+        private static void UpgradeStartingVendingMachine()
         {
-            GameItem item = ModHelper.SpawnItem(id);
+            GameItem machine = EmporiumEntry.Instance.vendingMachineElement.childItems
+                .Find(item => item.identifier == "vending_machine");
+            if (machine == null)
+                return;
+
+            const int maxRows = 12;
+            machine.ModifyTag(VendingMachineHelper.VENDING_CAPACITY, state => state.SetInt(maxRows), false);
+            machine.ModifyTag(VendingMachineHelper.VENDING_ATTRACTIVENESS, state => state.SetInt(100), false);
+            GameItem battery = machine.FindAllChildItems().Find(item => item.identifier == "energy_credit");
+            if (battery != null)
+                PowerHelper.SetPowerSourceAt(battery, battery.ReadTagInt(PowerHelper.POWER_SOURCE_ITEM_MAX_ENERGY));
+
+            VendingMachineHelper.UpdatePowerUsage(machine);
+            VendingMachineHelper.GetVendingInventory(machine).SetShape(8, maxRows);
+            machine.contentWindow.Validate();
+            VendingMachineHelper.UpdateSprite(machine, "vending");
+        }
+
+        internal static void Give(string id)
+        {
+            Give(ModHelper.SpawnItem(id));
+        }
+
+        internal static void Give(GameItem item)
+        {
             if (item != null)
                 GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+        }
+    }
+
+    [HarmonyPatch(typeof(StartingPerkContent), "AddHandyToolbox")]
+    internal static class HandyToolbox
+    {
+        [HarmonyTranspiler]
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var body = new List<CodeInstruction>(instructions);
+            var modifyTag = AccessTools.Method(typeof(GameItem), "ModifyTag",
+                new[] { typeof(string), typeof(Action<TagState>), typeof(bool) });
+            var setup = body.FindAllIndex(code => code.Calls(modifyTag));
+            if (setup.Count != 1 || body[setup[0] + 1].opcode != OpCodes.Pop || body[body.Count - 1].opcode != OpCodes.Ret)
+                throw new InvalidOperationException("Unexpected starting toolbox setup.");
+
+            // The native tag setter returns the exact toolbox it initialized.
+            body.Insert(setup[0] + 1, new CodeInstruction(OpCodes.Dup));
+            body.Insert(setup[0] + 2, CodeInstruction.Call(typeof(HandyToolbox), "UnlockSlots"));
+            body.Insert(body.Count - 1, new CodeInstruction(OpCodes.Ldloc_0).MoveLabelsFrom(body[body.Count - 1]));
+            body.Insert(body.Count - 1, CodeInstruction.Call(typeof(HandyToolbox), "AddExtraTools"));
+            return body;
+        }
+
+        private static void UnlockSlots(GameItem toolbox)
+        {
+            if (Core.Active("handy"))
+                toolbox.ModifyTag(ToolboxHelper.TOOLBOX_UNLOCKED_SLOTS_INT, state => state.SetInt(6), false);
+        }
+
+        private static void AddExtraTools(GameItem toolbox)
+        {
+            if (!Core.Active("handy")) return;
+            AddTool(toolbox, "flashlight");
+            AddTool(toolbox, "metal_scanner");
+        }
+
+        private static void AddTool(GameItem toolbox, string id)
+        {
+            GameItem tool = ModHelper.SpawnItem(id);
+            if (tool != null && (toolbox.parentInventory == null || GraphUtils.TryAcceptAll(toolbox, tool, -1) > 0))
+                StartingBonuses.Give(tool);
         }
     }
 
@@ -72,7 +141,7 @@ namespace TraitRanks
         [HarmonyPostfix]
         private static void Postfix(int __0, ref int __result)
         {
-            if (Core.Active("model_citizen")) __result = RNG.MultiplyAndRound(__0, 2.0);
+            if (Core.Active("model_citizen")) __result = RNG.MultiplyAndRound(__0, 1.75);
         }
     }
 
@@ -118,17 +187,14 @@ namespace TraitRanks
         [HarmonyPostfix]
         private static void Postfix(ref int __result)
         {
-            if (Core.Active("secret_admirer")) __result = Mathf.Min(100, RNG.MultiplyAndRound(__result, 1.5));
-        }
-    }
-
-    [HarmonyPatch(typeof(ReactorHelper), "GetGeneration")]
-    internal static class ReactorGeneration
-    {
-        [HarmonyPostfix]
-        private static void Postfix(ref int __result)
-        {
-            if (Core.Active("makeshift_reactor")) __result += __result / 2;
+            const string perk = "secret_admirer";
+            if (Core.Active3(perk) && PlayerStore.Instance.storeClientManager.secretAdmirerDaysWithoutGift >= 4)
+            {
+                __result = 100;
+                return;
+            }
+            if (Core.Active(perk))
+                __result = Math.Min(100, RNG.MultiplyAndRound(__result, 1.5));
         }
     }
 
@@ -154,6 +220,16 @@ namespace TraitRanks
         }
     }
 
+    [HarmonyPatch(typeof(HealthData), "AddSentinelDamageLog")]
+    internal static class SentinelNightWarning
+    {
+        [HarmonyPrefix]
+        private static bool Prefix(HealthData __instance)
+        {
+            return __instance.daysSinceSentinelInjection >= HealthData.SENTINEL_WARNING_DAY;
+        }
+    }
+
     [HarmonyPatch(typeof(HealthData), "OnSleep")]
     internal static class LockedAddictionDays
     {
@@ -176,13 +252,61 @@ namespace TraitRanks
         [HarmonyPrefix]
         private static bool Prefix(string __0)
         {
-            if (__0 == "nicotine_addiction" && Core.Active3("nicotine_addiction"))
-                return false;
-            if (__0 == "alcohol_addiction" && Core.Active3("alcohol_addiction"))
-                return false;
-            if (__0 == "narcotic_addiction" && Core.Active3("narcotic_addiction"))
-                return false;
-            return true;
+            return RankedMindReprogrammer.IsRemoving(__0) || !IsLocked(__0);
+        }
+
+        internal static bool IsLocked(string id)
+        {
+            return (id == "nicotine_addiction" || id == "alcohol_addiction" || id == "narcotic_addiction") && Core.Active3(id);
+        }
+    }
+
+    [HarmonyPatch(typeof(HealthData), "CanUseSynaprest")]
+    internal static class SynaprestEligibility
+    {
+        [HarmonyPostfix]
+        private static void Postfix(ref bool __result)
+        {
+            if (__result)
+                __result = FilterCurable(PlayerStore.Instance.healthData.GetAddictions()).Count > 0;
+        }
+
+        private static List<string> FilterCurable(List<string> addictions)
+        {
+            addictions.RemoveAll(LockedAddictionRemoval.IsLocked);
+            return addictions;
+        }
+
+        [HarmonyPatch(typeof(HealthData), "RemoveOneRandomAddiction")]
+        private static class CureRandom
+        {
+            [HarmonyTranspiler]
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+            {
+                var body = new List<CodeInstruction>(instructions);
+                var getAddictions = AccessTools.Method(typeof(HealthData), "GetAddictions");
+                var calls = body.FindAllIndex(code => code.Calls(getAddictions));
+                if (calls.Count != 1)
+                    throw new InvalidOperationException("Unexpected Synaprest cure candidates.");
+                body.Insert(calls[0] + 1, CodeInstruction.Call(typeof(SynaprestEligibility), "FilterCurable"));
+                return body;
+            }
+        }
+
+        [HarmonyPatch(typeof(ConsumableHelper), "InitSynaprest")]
+        private static class GuardActivation
+        {
+            [HarmonyPostfix]
+            private static void Postfix(GameItem __0)
+            {
+                var activate = __0.onActivateSlotItemFunc;
+                var mayActivate = __0.mayActivateSlotItemFunc;
+                __0.onActivateSlotItemFunc = (item, inventory, slot) =>
+                {
+                    if (mayActivate(item, inventory, slot))
+                        activate(item, inventory, slot);
+                };
+            }
         }
     }
 

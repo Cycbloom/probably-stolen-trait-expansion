@@ -29,12 +29,8 @@ namespace TraitRanks
                 { new Change(2, 3, "proficient_scavenger", null),
                   new Change(2, 1, null, "careful_scavenger"),
                   new Change(7, 5, "degenerative_osteoarthritis") } },
-            { ModReflect.Target(typeof(EmporiumEntry), "SetSmallInv"), new[]
-                { new Change(16, 14, "ascetic"), new Change(20, 18, "minimalist") } },
             { ModReflect.Target(typeof(StartingPerkContent), "ConsumeUpgradeMaterial"), new[]
                 { new Change(20, 30, "tinkerer") } },
-            { ModReflect.Target(typeof(StartingPerkContent), "HandleNewGamePerk"), new[]
-                { new Change(50, 75, "vending") } },
             { ModReflect.Target(typeof(StartingPerkContent), "HandleWelfareProgram"), new[]
                 { new Change(160, 240, "welfare_program", "welfare_program"),
                   new Change(120, 180, "welfare_program"), new Change(80, 120, "welfare_program"),
@@ -57,7 +53,10 @@ namespace TraitRanks
             { ModReflect.Target(typeof(StoreService), "UpdateCost"), new[]
                 { new Change(0.5, 0.3, "wild_favorite"), new Change(1.5, 1.75, "wild_bad_side") } },
             { ModReflect.Target(typeof(AugHelper), "OnGoodKill"), new[]
-                { new Change(1.25, 1.375, "aug_menace") } }
+                { new Change(1.25, 1.375, "aug_menace") } },
+            { ModReflect.Target(typeof(StoreClientManager), "HandleAugClient"), new[]
+                { new Change(6, 3, null, null, "aug_menace", "aug_menace"),
+                  new Change(8, 5, "aug_menace", "aug_menace") } }
         };
 
         [HarmonyTargetMethods]
@@ -127,6 +126,8 @@ namespace TraitRanks
 
         private static int ChooseInt(int original, string rank, int upgraded)
         {
+            if (rank == "proficient_scavenger" && Core.Active3(rank))
+                return 4;
             return Core.Active(rank) ? upgraded : original;
         }
 
@@ -170,17 +171,18 @@ namespace TraitRanks
             });
             if (clamp < 2 || !body[clamp - 2].LoadsConstant(0L) || !body[clamp - 1].LoadsConstant(6L))
                 throw new InvalidOperationException("Unexpected regular customer count limits.");
-            body.Insert(clamp - 2, CodeInstruction.Call(typeof(CustomerTraffic), "Apply"));
+            body.Insert(clamp - 2, CodeInstruction.Call(typeof(CustomerTraffic), "ApplyRankAdjustments"));
             return body;
         }
 
-        private static int Apply(int count)
+        private static int ApplyRankAdjustments(int count)
         {
-            if (Core.Active("prime_real_estate")) count++;
-            if (Core.Active("side_street")) count--;
-            if (Core.Active("short_sleeper") && PlayerStore.Instance.healthData.wentToAfterhoursLastNight)
+            // Vanilla already contributes one customer for every saved rank of Prime Real Estate.
+            if (Core.Active3("prime_real_estate"))
+                count += 2;
+            else if (Core.Active("prime_real_estate"))
                 count++;
-            return count;
+            return Core.Active("side_street") ? count - 1 : count;
         }
     }
 }

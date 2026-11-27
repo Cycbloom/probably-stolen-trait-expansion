@@ -44,7 +44,7 @@ namespace TraitRanks
                 rank.Original = original;
                 ModHelper.AddStartingPerk(Id, rank.SaveId, total, tone,
                     () => original.GetLocalizedDisplayName() + " II",
-                    () => original.GetLocalizedDescription() + "\n\nII · " + rank.Effect,
+                    () => rank.Effect,
                     null, null, 0, false);
                 rank.Marker = StartingPerkList.GetModPerk(rank.SaveId);
                 rank.Upgrade = new StartingPerk
@@ -70,11 +70,11 @@ namespace TraitRanks
 
                 if (rank.HasThird)
                 {
-                    int total3 = original.cost + rank.Delta3.Value;
+                    int total3 = rank.ThirdCost;
                     var tone3 = total3 < 0 ? StartingPerk.StartingPerkType.NEGATIVE : original.type;
                     ModHelper.AddStartingPerk(Id, rank.SaveId3, total3, tone3,
                         () => original.GetLocalizedDisplayName() + " III",
-                        () => original.GetLocalizedDescription() + "\n\nIII · " + rank.Effect3,
+                        () => rank.ThirdEffect,
                         null, null, 0, false);
                     rank.Marker3 = StartingPerkList.GetModPerk(rank.SaveId3);
                     rank.Third = new StartingPerk
@@ -93,7 +93,7 @@ namespace TraitRanks
                         cost = total3,
                         type = tone3,
                         nameProvider = rank.Marker3.nameProvider,
-                        descriptionProvider = () => UiText.UpgradeCost(rank.Delta3.Value) + "\n\n" + rank.Effect3
+                        descriptionProvider = () => UiText.UpgradeCost(total3 - total) + "\n\n" + rank.ThirdEffect
                     };
                     Catalog.BySave3.Add(rank.SaveId3, rank);
                 }
