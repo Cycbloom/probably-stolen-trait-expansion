@@ -12,6 +12,8 @@ namespace TraitRanks
     {
         internal static string UpgradeCost(int delta)
         {
+            if (delta == 0)
+                return Core.Chinese ? "升级不额外消耗天赋点。" : "The upgrade costs no extra trait points.";
             int points = System.Math.Abs(delta);
             if (Core.Chinese)
                 return (delta < 0 ? "升级额外获得 " : "升级额外消耗 ") + points + " 点天赋点。";
@@ -136,8 +138,7 @@ namespace TraitRanks
             foreach (StartingPerk perk in perks)
             {
                 Rank rank;
-                if (perk.id == Catalog.RetiredAlertUpgradeId ||
-                    perk.id == Catalog.RetiredWorkingPipesUpgradeId ||
+                if (System.Array.IndexOf(Catalog.RetiredUpgradeIds, perk.id) >= 0 ||
                     Catalog.BySave.ContainsKey(perk.id))
                     continue;
                 display.Add(Catalog.ByBase.TryGetValue(perk.id, out rank) && Core.Active(rank.Id)

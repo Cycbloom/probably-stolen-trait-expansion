@@ -74,6 +74,7 @@ namespace TraitRanks
         public void OnDisable()
         {
             ModHelper.RemoveStartingPerks(Id);
+            HoarderTools.Remove();
             Catalog.ByBase.Clear();
             Catalog.BySave.Clear();
         }

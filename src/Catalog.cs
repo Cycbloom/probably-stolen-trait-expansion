@@ -32,13 +32,21 @@ namespace TraitRanks
         internal const string RetiredAlertUpgradeId = Core.Id + "." + AlertId + "_2";
         internal const string WorkingPipesId = "working_pipes";
         internal const string RetiredWorkingPipesUpgradeId = Core.Id + "." + WorkingPipesId + "_2";
+        internal static readonly string[] RetiredUpgradeIds =
+        {
+            RetiredAlertUpgradeId,
+            RetiredWorkingPipesUpgradeId,
+            Core.Id + ".maimed_2",
+            Core.Id + ".banned_commissary_2",
+            Core.Id + ".illiterate_2"
+        };
         internal static readonly Rank[] All =
         {
             new Rank("saving", 1, "开局额外资金从 150 提升至 300。", "Starting bonus rises from 150 to 300 credits."),
-            new Rank("bad_lease", -1, "初始房租加价从 40 提升至 60。", "Starting rent surcharge rises from 40 to 60."),
+            new Rank("bad_lease", -1, "初始房租加价从 40 提升至 80。", "Starting rent surcharge rises from 40 to 80."),
             new Rank("convict", -1, "安保初始声望 -45，举报奖励降至 62.5%。", "Starting Security reputation is −45. Report rewards fall to 62.5%."),
             new Rank("model_citizen", 1, "安保初始声望 +35，举报奖励升至 200%。", "Starting Security reputation is +35. Report rewards rise to 200%."),
-            new Rank("well_connected", 3, "所有阵营初始声望加成从 +15 提至 +20。", "Starting reputation bonus rises from +15 to +20 with every faction."),
+            new Rank("well_connected", 2, "所有阵营初始声望加成从 +15 提至 +20。", "Starting reputation bonus rises from +15 to +20 with every faction."),
             new Rank("public_enemy", -1, "所有阵营初始声望惩罚从 -15 增至 -23。", "Starting reputation penalty rises from −15 to −23 with every faction."),
             new Rank("sawyer_crew", 1, "索耶的清洁服务在店铺被破坏后仍免费。", "Sawyer's janitorial service stays free after vandalism."),
             new Rank("diplomatic", 2, "交易声望加成从约 33% 提至 50%。", "The trade reputation bonus rises from about 33% to 50%."),
@@ -55,10 +63,9 @@ namespace TraitRanks
             new Rank("ascetic", -1, "主物品栏宽度从 16 格缩至 14 格。", "Main inventory width drops from 16 to 14."),
             new Rank("sentinel", -2, "延误注射时，每晚额外累积 1 点哨兵损伤。", "An overdue injection adds one extra point of Sentinel damage each night."),
             new Rank("agoraphobia", -1, "夜间外出后休息 3 晚（原为 2 晚）。", "Rest for three nights after an outing, up from two."),
-            new Rank("welfare_program", 1, "每次发放的福利券面额提高 50%。", "Each welfare stamp is worth 50% more."),
+            new Rank("welfare_program", 1, "福利券面额提高 50%；资产超过 3,000 时每周仍发一张面额 40 的券。", "Each welfare stamp is worth 50% more. Above 3,000 total wealth you still receive one 40-value stamp every week."),
             new Rank("proficient_scavenger", 1, "额外搜寻次数从 +2 提至 +3。", "Bonus scavenging attempts rise from +2 to +3."),
-            new Rank("maimed", -1, "保留拾荒限制，开局额外支付 100 治疗费。", "Retain the scavenging restriction and pay 100 credits in starting treatment costs."),
-            new Rank("gambling_addiction", -1, "赌瘾强制购买的赌票与刮刮卡价格提高 50%。", "Lottery tickets and scratchers bought compulsively cost 50% more."),
+            new Rank("gambling_addiction", -1, "彩票商人每周第 2 天与第 5 天各来一次（原版仅第 5 天）。", "The lottery representative visits on days 2 and 5 of every week instead of day 5 only."),
             new Rank("tapehead", 1, "已有开局磁带之外，额外获得两盒可收集的旧磁带。", "Start with two collectible degraded tapes in addition to the original set."),
             new Rank("handy", 1, "开局工具箱已有工具外，额外获得 1 个备用螺丝刀和 1 个备用撬棍。", "Start with a spare screwdriver and crowbar alongside the original toolbox."),
             new Rank("wild_favorite", 1, "人脉升级享 8.5 折，保险享 3 折。", "Network upgrades cost 85% and insurance costs 30% of their normal prices."),
@@ -69,12 +76,10 @@ namespace TraitRanks
             new Rank("tinkerer", 1, "升级保留材料的概率从 20% 提至 30%。", "Chance to retain upgrade material rises from 20% to 30%."),
             new Rank("careful_scavenger", 1, "依然免受搜寻伤害，搜寻次数只减少 1 次。", "Keep scavenging wound immunity and lose only one attempt."),
             new Rank("sycophant", 1, "上层初始声望 +20、正声望收益 +35%、顾客预算 +15%。", "Upper Levels start at +20 reputation, with +35% positive reputation gains and +15% client budgets."),
-            new Rank("awful_negotiator", -1, "原版交易价格惩罚从 5% 增至 8%。", "The original trade price penalty rises from 5% to 8%."),
-            new Rank("banned_commissary", -1, "保留供销社限制，开局额外付出 100 采购成本。", "Retain the Commissary ban and pay 100 credits in starting procurement costs."),
-            new Rank("hoarder", -1, "保留开局垃圾堆，付费清运每次从 50 涨至 75。", "Keep the starting debris piles. Paid removal costs 75 instead of 50."),
+            new Rank("awful_negotiator", -2, "原版交易价格惩罚从 5% 增至 8%。", "The original trade price penalty rises from 5% to 8%."),
+            new Rank("hoarder", 0, "开局垃圾堆保留；休息堆与服务堆各需 15 次清运，工具堆需撬棍、剪线钳、焊枪、螺丝刀和便携式 X 射线扫描仪各用一次。", "Keep the starting debris piles. The rest and service piles each need 15 nights; the tool pile needs a crowbar, wire cutter, welder, screwdriver and portable X-ray scanner."),
             new Rank("makeshift_reactor", 1, "反应堆每晚发电量提高 50%（向下取整）。", "Reactor overnight generation rises by 50%, rounded down."),
             new Rank("short_sleeper", 2, "夜间外出后，次日额外增加 1 名普通顾客。", "After an outing, gain one extra regular customer the next day."),
-            new Rank("illiterate", -1, "保留阅读限制，开局额外支付 75 口头教学费。", "Retain the reading restriction and pay 75 credits in starting instruction costs."),
             new Rank("prime_real_estate", 2, "普通额外客流变为 +2，初始房租加价变为 100。", "Gain two extra regular customers. Starting rent surcharge rises to 100."),
             new Rank("vending", 1, "开局售货机的初始补货额度从 50 提升至 75。", "Starting vending machine restock credit rises from 50 to 75."),
             new Rank("revolution_sympathizer", 1, "革命阵营初始声望加成从 +25 提至 +30。", "Starting Revolution reputation bonus rises from +25 to +30."),

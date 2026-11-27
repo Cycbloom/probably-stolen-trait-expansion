@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
@@ -11,7 +13,7 @@ namespace TraitRanks
         {
             PlayerStore store = PlayerStore.Instance;
             if (Core.Active("saving")) store.playerCash += 150;
-            if (Core.Active("bad_lease")) store.rentValue += 20;
+            if (Core.Active("bad_lease")) store.rentValue += 40;
             if (Core.Active("prime_real_estate")) store.rentValue += 25;
             if (Core.Active("convict")) StoreReputation.ModReputationRaw("FACTION_SECURITY", -15);
             if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 5);
@@ -32,9 +34,6 @@ namespace TraitRanks
 
             if (Core.Active("lucky")) store.healthData.luck += 10;
             if (Core.Active("unlucky")) store.healthData.luck -= 10;
-            if (Core.Active("maimed")) store.playerCash -= 100;
-            if (Core.Active("banned_commissary")) store.playerCash -= 100;
-            if (Core.Active("illiterate")) store.playerCash -= 75;
             if (Core.Active("handy"))
             {
                 Give("screwdriver");
@@ -45,6 +44,7 @@ namespace TraitRanks
                 Give("cassette8d");
                 Give("cassette9d");
             }
+            HoarderTools.Sync();
         }
 
         private static void Give(string id)
@@ -85,9 +85,6 @@ namespace TraitRanks
             {
                 case "JANITORIAL_SERVICE":
                     if (Core.Active("sawyer_crew")) __instance.cost = 0;
-                    break;
-                case "DEBRIS_REMOVAL_SERVICE":
-                    if (Core.Active("hoarder")) __instance.cost += 25;
                     break;
             }
         }
@@ -153,6 +150,72 @@ namespace TraitRanks
             if ((__instance.identifier == "awfulNegotiatorBuyPenalty" ||
                  __instance.identifier == "awfulNegotiatorSellPenalty") && Core.Active("awful_negotiator"))
                 __0 = __0 < 0 ? -8 : 8;
+        }
+    }
+
+    [HarmonyPatch(typeof(StoreClientManager), "HandleAlwayClient")]
+    internal static class ExtraLotteryRep
+    {
+        [HarmonyPostfix]
+        private static void Postfix(StoreClientManager __instance)
+        {
+            if (!Core.Active("gambling_addiction"))
+                return;
+            if (!LotteryHelper.IsLotteryUnlocked())
+                return;
+            if (StoreStation.GetDayCounter() % 7 != 1)
+                return;
+            __instance.AddClient(StoreClientList.CreateLotteryRep());
+        }
+    }
+
+    [HarmonyPatch(typeof(DebrisHelper), "CanClearWithTool")]
+    internal static class HoarderTools
+    {
+        private static readonly Dictionary<string, string> ExtraRewards =
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "screwdriver", "scrap_metal" },
+                { "xray_scanner", "common_electronic" }
+            };
+
+        [HarmonyPrefix]
+        private static void Prefix(GameItem tool, GameItem pile)
+        {
+            if (!Core.Active("hoarder") || tool == null || pile == null)
+                return;
+            if (pile.identifier != "debris_pile2")
+                return;
+            Dictionary<string, string> rewards =
+                ModReflect.GetStatic<Dictionary<string, string>>(typeof(DebrisHelper), "TOOL_REWARDS");
+            foreach (KeyValuePair<string, string> pair in ExtraRewards)
+            {
+                if (!rewards.ContainsKey(pair.Key))
+                    rewards.Add(pair.Key, pair.Value);
+            }
+        }
+
+        internal static void Sync()
+        {
+            if (!Core.Active("hoarder"))
+                Remove();
+        }
+
+        internal static void Remove()
+        {
+            Dictionary<string, string> rewards;
+            try
+            {
+                rewards = ModReflect.GetStatic<Dictionary<string, string>>(typeof(DebrisHelper), "TOOL_REWARDS");
+            }
+            catch (Exception)
+            {
+                return;
+            }
+            if (rewards == null)
+                return;
+            foreach (string id in ExtraRewards.Keys)
+                rewards.Remove(id);
         }
     }
 }

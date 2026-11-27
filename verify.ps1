@@ -36,17 +36,19 @@ try {
         $id = $rankType.GetField('Id', $instance).GetValue($rank)
         $delta = $rankType.GetField('Delta', $instance).GetValue($rank)
         if (!$originals.ContainsKey($id)) { throw "Unknown or duplicate rank $id" }
-        if ($delta -eq 0 -or ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id]))) {
+        if ($delta -eq 0) {
+            if ($id -ne 'hoarder') { throw "Unexpected zero cost delta for $id" }
+        } elseif ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id])) {
             throw "Unexpected cost delta for $id"
         }
         $originals.Remove($id)
     }
-    $singleRank = @([StartingPerkList]::ALERT, 'working_pipes')
+    $singleRank = @([StartingPerkList]::ALERT, 'working_pipes', 'maimed', 'banned_commissary', 'illiterate')
     $missing = @($singleRank | Where-Object { !$originals.ContainsKey($_) })
     if ($originals.Count -ne $singleRank.Count -or $missing.Count -ne 0) {
-        throw "Expected Alert and working_pipes to be the only perks without a second rank. Found: $($originals.Keys -join ', ')"
+        throw "Expected Alert, working_pipes, maimed, banned_commissary and illiterate to be the only perks without a second rank. Found: $($originals.Keys -join ', ')"
     }
-    "PASS Native perk coverage ($($ranks.Count) upgrades; Alert and working_pipes remain single-rank)"
+    "PASS Native perk coverage ($($ranks.Count) upgrades; five perks remain single-rank)"
 
     $cases = @{
         'NativeTuning' = $null

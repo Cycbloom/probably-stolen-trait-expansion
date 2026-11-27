@@ -40,10 +40,9 @@ namespace TraitRanks
             { ModReflect.Target(typeof(StartingPerkContent), "HandleWelfareProgram"), new[]
                 { new Change(160, 240, "welfare_program", "welfare_program"),
                   new Change(120, 180, "welfare_program"), new Change(80, 120, "welfare_program"),
-                  new Change(40, 60, "welfare_program") } },
-            { ModReflect.Target(typeof(StartingPerkContent), "HandleGamblingAddictionItemAdded"), new[]
-                { new Change(25, 38, "gambling_addiction", "gambling_addiction"),
-                  new Change(100, 150, "gambling_addiction"), new Change(20, 30, "gambling_addiction") } },
+                  new Change(40, 60, "welfare_program"), new Change(3000, int.MaxValue, "welfare_program") } },
+            { ModReflect.Target(typeof(DebrisHelper), "OnNight"), new[]
+                { new Change(10, 15, "hoarder", "hoarder", "hoarder", "hoarder") } },
             { ModReflect.Target(typeof(StoreReputation), "OnItemTraded"), new[]
                 { new Change(1.3300000429153442, 1.5, "diplomatic") } },
             { ModReflect.Target(typeof(BargainUIManager), "ComputeRepPer1000Credits"), new[]
