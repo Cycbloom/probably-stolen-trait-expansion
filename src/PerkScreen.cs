@@ -136,7 +136,9 @@ namespace TraitRanks
             foreach (StartingPerk perk in perks)
             {
                 Rank rank;
-                if (perk.id == Catalog.RetiredAlertUpgradeId || Catalog.BySave.ContainsKey(perk.id))
+                if (perk.id == Catalog.RetiredAlertUpgradeId ||
+                    perk.id == Catalog.RetiredWorkingPipesUpgradeId ||
+                    Catalog.BySave.ContainsKey(perk.id))
                     continue;
                 display.Add(Catalog.ByBase.TryGetValue(perk.id, out rank) && Core.Active(rank.Id)
                     ? rank.Upgrade : perk);

@@ -10,20 +10,19 @@ namespace TraitRanks
         private static void Postfix()
         {
             PlayerStore store = PlayerStore.Instance;
-            if (Core.Active("saving")) store.playerCash += 75;
+            if (Core.Active("saving")) store.playerCash += 150;
             if (Core.Active("bad_lease")) store.rentValue += 20;
             if (Core.Active("prime_real_estate")) store.rentValue += 25;
-            if (Core.Active("working_pipes")) store.playerCash += 150;
             if (Core.Active("convict")) StoreReputation.ModReputationRaw("FACTION_SECURITY", -15);
-            if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 15);
-            if (Core.Active("sycophant")) StoreReputation.ModReputationRaw("FACTION_UPPER_LEVEL", 8);
+            if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 5);
+            if (Core.Active("sycophant")) StoreReputation.ModReputationRaw("FACTION_UPPER_LEVEL", 5);
             if (Core.Active("revolution_sympathizer")) StoreReputation.ModReputationRaw("FACTION_REVOLUTION", 5);
             if (Core.Active("known_snitch"))
             {
                 StoreReputation.ModReputationRaw("FACTION_REVOLUTION", -5);
                 StoreReputation.ModReputationRaw("FACTION_BLACK_MARKET", -5);
             }
-            int connections = Core.Active("well_connected") ? 8 : 0;
+            int connections = Core.Active("well_connected") ? 5 : 0;
             if (Core.Active("public_enemy")) connections -= 8;
             if (connections != 0)
             {
@@ -72,7 +71,7 @@ namespace TraitRanks
         [HarmonyPostfix]
         private static void Postfix(int __0, ref int __result)
         {
-            if (Core.Active("model_citizen")) __result = RNG.MultiplyAndRound(__0, 1.75);
+            if (Core.Active("model_citizen")) __result = RNG.MultiplyAndRound(__0, 2.0);
         }
     }
 

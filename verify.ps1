@@ -41,10 +41,12 @@ try {
         }
         $originals.Remove($id)
     }
-    if ($originals.Count -ne 1 -or !$originals.ContainsKey([StartingPerkList]::ALERT)) {
-        throw "Expected Alert to be the only perk without a second rank. Found: $($originals.Keys -join ', ')"
+    $singleRank = @([StartingPerkList]::ALERT, 'working_pipes')
+    $missing = @($singleRank | Where-Object { !$originals.ContainsKey($_) })
+    if ($originals.Count -ne $singleRank.Count -or $missing.Count -ne 0) {
+        throw "Expected Alert and working_pipes to be the only perks without a second rank. Found: $($originals.Keys -join ', ')"
     }
-    "PASS Native perk coverage ($($ranks.Count) upgrades, Alert remains single-rank)"
+    "PASS Native perk coverage ($($ranks.Count) upgrades; Alert and working_pipes remain single-rank)"
 
     $cases = @{
         'NativeTuning' = $null
