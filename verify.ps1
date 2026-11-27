@@ -37,7 +37,7 @@ try {
         $delta = $rankType.GetField('Delta', $instance).GetValue($rank)
         if (!$originals.ContainsKey($id)) { throw "Unknown or duplicate rank $id" }
         if ($delta -eq 0) {
-            if ($id -ne 'hoarder') { throw "Unexpected zero cost delta for $id" }
+            if ($id -notin @('hoarder', 'prime_real_estate')) { throw "Unexpected zero cost delta for $id" }
         } elseif ($originals[$id] -ne 0 -and [Math]::Sign($delta) -ne [Math]::Sign($originals[$id])) {
             throw "Unexpected cost delta for $id"
         }

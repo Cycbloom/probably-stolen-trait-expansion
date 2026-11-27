@@ -14,7 +14,7 @@ namespace TraitRanks
             PlayerStore store = PlayerStore.Instance;
             if (Core.Active("saving")) store.playerCash += 150;
             if (Core.Active("bad_lease")) store.rentValue += 40;
-            if (Core.Active("prime_real_estate")) store.rentValue += 25;
+            if (Core.Active("prime_real_estate")) store.rentValue += 125;
             if (Core.Active("convict")) StoreReputation.ModReputationRaw("FACTION_SECURITY", -15);
             if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 5);
             if (Core.Active("sycophant")) StoreReputation.ModReputationRaw("FACTION_UPPER_LEVEL", 5);
@@ -150,6 +150,24 @@ namespace TraitRanks
             if ((__instance.identifier == "awfulNegotiatorBuyPenalty" ||
                  __instance.identifier == "awfulNegotiatorSellPenalty") && Core.Active("awful_negotiator"))
                 __0 = __0 < 0 ? -8 : 8;
+        }
+    }
+
+    [HarmonyPatch(typeof(StoreRequest), "StartDay")]
+    internal static class ExtraRevRequest
+    {
+        [HarmonyPostfix]
+        private static void Postfix()
+        {
+            if (!Core.Active("revolution_sympathizer"))
+                return;
+            if (!StoreReputation.IsPerkUnlocked("REV_REQUEST"))
+                return;
+            if (StoreStation.GetDayCounter() <= 8)
+                return;
+            if (StoreStation.GetDayCounter() % 7 != 2)
+                return;
+            StoreRequest.ActivateRequest(StoreRequest.GetRandomRevRequest(), false);
         }
     }
 
