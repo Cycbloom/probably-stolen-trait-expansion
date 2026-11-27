@@ -295,6 +295,7 @@ try {
 
     $cases = @{
         'NativeTuning' = $null
+        'HoarderTools' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
