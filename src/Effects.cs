@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
@@ -356,42 +355,4 @@ namespace TraitRanks
         }
     }
 
-    [HarmonyPatch]
-    internal static class HoarderTools
-    {
-        [HarmonyTargetMethods]
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            yield return ModReflect.Target(typeof(DebrisHelper), "CanClearWithTool");
-            yield return ModReflect.Target(typeof(DebrisHelper), "ClearWithTool");
-            yield return ModReflect.Target(typeof(DebrisHelper), "CreateTooltip");
-        }
-
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
-        {
-            var body = new List<CodeInstruction>(instructions);
-            var field = AccessTools.Field(typeof(DebrisHelper), "TOOL_REWARDS");
-            var reads = body.FindAllIndex(code => code.opcode == OpCodes.Ldsfld && Equals(code.operand, field));
-            int expected = __originalMethod.Name == "ClearWithTool" ? 2 : 1;
-            if (reads.Count != expected)
-                throw new InvalidOperationException("Unexpected debris tool requirements in " + __originalMethod.Name);
-            for (int i = reads.Count - 1; i >= 0; i--)
-                body.Insert(reads[i] + 1, CodeInstruction.Call(typeof(HoarderTools), "ForCurrentRank"));
-            return body;
-        }
-
-        private static Dictionary<string, string> ForCurrentRank(Dictionary<string, string> vanilla)
-        {
-            if (!Core.Active("hoarder"))
-                return vanilla;
-
-            var rewards = new Dictionary<string, string>(vanilla, vanilla.Comparer);
-            if (!rewards.ContainsKey("screwdriver"))
-                rewards.Add("screwdriver", "scrap_metal");
-            if (!rewards.ContainsKey("flashlight"))
-                rewards.Add("flashlight", "common_electronic");
-            return rewards;
-        }
-    }
 }

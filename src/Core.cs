@@ -98,11 +98,14 @@ namespace TraitRanks
                     Catalog.BySave3.Add(rank.SaveId3, rank);
                 }
             }
+            ModHook.OnModAssetsLoaded += GarbageServiceCompatibility.AssetsLoaded;
             Log.Log("Registered " + Catalog.ByBase.Count + " starting perk upgrades.");
         }
 
         public void OnDisable()
         {
+            ModHook.OnModAssetsLoaded -= GarbageServiceCompatibility.AssetsLoaded;
+            GarbageServiceCompatibility.Remove();
             ModHelper.RemoveStartingPerks(Id);
             Catalog.ByBase.Clear();
             Catalog.BySave.Clear();

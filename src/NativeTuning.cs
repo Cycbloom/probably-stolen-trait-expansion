@@ -35,10 +35,6 @@ namespace TraitRanks
                 { new Change(160, 240, "welfare_program", "welfare_program"),
                   new Change(120, 180, "welfare_program"), new Change(80, 120, "welfare_program"),
                   new Change(40, 60, "welfare_program"), new Change(3000, int.MaxValue, "welfare_program") } },
-            { ModReflect.Target(typeof(DebrisHelper), "OnNight"), new[]
-                { new Change(10, 20, "hoarder", "hoarder", "hoarder", "hoarder") } },
-            { ModReflect.Target(typeof(DebrisHelper), "CreateTooltip"), new[]
-                { new Change(10, 20, "hoarder", "hoarder") } },
             { ModReflect.Target(typeof(StoreReputation), "OnItemTraded"), new[]
                 { new Change(1.3300000429153442, 1.5, "diplomatic") } },
             { ModReflect.Target(typeof(BargainUIManager), "ComputeRepPer1000Credits"), new[]

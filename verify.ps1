@@ -37,7 +37,7 @@ try {
     $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
     $expectedThirdTotals = @{
         nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
-        saving = 3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3
+        saving = 3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3; hoarder = 0
     }
     foreach ($rank in $ranks) {
         $id = $rankType.GetField('Id', $instance).GetValue($rank)
@@ -53,7 +53,7 @@ try {
             throw "Unexpected cost delta for $id"
         }
         if ($null -ne $delta3) {
-            if ($delta3 -eq 0 -and $id -ne 'prime_real_estate') { throw "Zero level-3 delta for $id" }
+            if ($delta3 -eq 0 -and $id -notin @('prime_real_estate', 'hoarder')) { throw "Zero level-3 delta for $id" }
             if ($originals[$id] -ne 0 -and [Math]::Sign($delta3) -ne [Math]::Sign($originals[$id])) {
                 throw "Unexpected level-3 cost delta for $id"
             }
@@ -282,6 +282,54 @@ try {
     "PASS Scavenger searches and Secret Admirer guarantee by rank"
     "PASS Prime Real Estate ordinary customer adjustment and starting rent by rank"
 
+    $hoarderDebris = $mod.GetType('TraitRanks.HoarderDebris')
+    $progressLimit = $hoarderDebris.GetMethod('ProgressLimit', $static)
+    $toolRewards = $hoarderDebris.GetMethod('ToolRewards', $static)
+    $rankTag = $hoarderDebris.GetField('RankTag', $static).GetRawConstantValue()
+    $compat = $mod.GetType('TraitRanks.GarbageServiceCompatibility')
+    $guardToolClear = $compat.GetMethod('GuardToolClear', $static)
+    $guardReward = $compat.GetMethod('GuardClearReward', $static)
+    $nativeRewards = [DebrisHelper].GetField('TOOL_REWARDS', $static).GetValue($null)
+    foreach ($level in @(0, 2, 3)) {
+        $save = [SaveItemNode]::new()
+        $save.itemState = [TagSystem]::new()
+        if ($level -ne 0) { [void]$save.itemState.GetTag($rankTag).Enable().SetInt($level) }
+        $save.OnBeforeSerialize()
+        $save.itemState = $null
+        $save.OnAfterDeserialize()
+        $pile = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
+        $pile.modifiedState = $save.itemState
+        $limit = if ($level -eq 3) { 20 } elseif ($level -eq 2) { 15 } else { 10 }
+        if ($progressLimit.Invoke($null, @(10, $pile)) -ne $limit) { throw "Unexpected debris limit for marker $level" }
+        if ($level -eq 0 -and $progressLimit.Invoke($null, @(12, $pile)) -ne 12) {
+            throw 'Unmarked debris discarded the original progress limit'
+        }
+        $rewards = $toolRewards.Invoke($null, @($nativeRewards, $pile))
+        if ($rewards.Count -ne (3 + [Math]::Max(0, $level - 1)) -or
+            $rewards.ContainsKey('screwdriver') -ne ($level -ge 2) -or
+            $rewards.ContainsKey('flashlight') -ne ($level -eq 3) -or $nativeRewards.Count -ne 3) {
+            throw "Unexpected debris tools or changed native rules for marker $level"
+        }
+        $args = [object[]]@($pile, $false)
+        $shouldRunPartner = $level -eq 0
+        if ($guardToolClear.Invoke($null, $args) -ne $shouldRunPartner -or $args[1] -eq $shouldRunPartner -or
+            $guardReward.Invoke($null, @(,([object[]]@($pile)))) -ne $shouldRunPartner) {
+            throw "Unexpected Garbage Service routing for debris marker $level"
+        }
+    }
+    "PASS Saved debris rank scopes progress, tools and Garbage Service routing to starting piles"
+    $extraDebrisTools = $mod.GetType('TraitRanks.ExtraDebrisTools')
+    $toolFactories = @($extraDebrisTools.GetMethod('TargetMethods', $static).Invoke($null, @()))
+    if ($toolFactories.Count -ne 2 -or @($toolFactories | Where-Object { $_.ReturnType -eq [GameItem] }).Count -ne 2) {
+        throw 'Could not find the screwdriver and flashlight factories'
+    }
+    $tool = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
+    $extraDebrisTools.GetMethod('Postfix', $static).Invoke($null, @($tool))
+    if (!$tool.mayThisTargetItemFunc -or !$tool.canThisTargetItemFunc -or !$tool.onThisTargetItemFunc) {
+        throw 'Added debris tools could not attach the native tool-use callbacks'
+    }
+    "PASS Screwdriver and flashlight attach native debris tool actions"
+
     $sentinelWarning = $mod.GetType('TraitRanks.SentinelNightWarning').GetMethod('Prefix', $static)
     $health = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([HealthData])
     $health.sentinelPool = 19
@@ -295,7 +343,7 @@ try {
 
     $cases = @{
         'NativeTuning' = $null
-        'HoarderTools' = $null
+        'HoarderDebris' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
@@ -316,7 +364,11 @@ try {
             $arguments[0] = $before
             if ($arguments.Length -eq 2) { $arguments[1] = $target }
             $after = @($edit.Invoke($null, $arguments))
-            if ($after.Count -le $before.Count) { throw "No edit applied for $target" }
+            if ($target.Name -eq 'HandleNewGamePerkBeforeItems') {
+                if (!($after | Where-Object { $_.operand -is [Reflection.MethodInfo] -and $_.operand.Name -eq 'PlaceStartingPiles' })) {
+                    throw "No starting debris wrapper applied for $target"
+                }
+            } elseif ($after.Count -le $before.Count) { throw "No edit applied for $target" }
         }
         "PASS $($case.Key) native IL anchors ($(@($targets).Count) methods)"
     }
