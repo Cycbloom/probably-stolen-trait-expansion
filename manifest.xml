@@ -2,9 +2,9 @@
 <Manifest>
   <ID>traitranks</ID>
   <Name>特质进阶 · Trait Ranks</Name>
-  <Author>local</Author>
-  <ModVersion>1.9.6</ModVersion>
-  <Description>为 39 项原版开局天赋加入二级效果，其中 8 项另有三级。选择特性后，在可用特性的原格点击升级。</Description>
+  <Author>Cycbloom</Author>
+  <ModVersion>1.9.7</ModVersion>
+  <Description>为 40 项原版开局天赋加入二级效果，其中 8 项另有三级。选择特性后，在可用特性的原格点击升级。</Description>
   <GameVersions><Version>1.0.0.16</Version></GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>TraitRanks.dll</Assembly></Assemblies>

@@ -1,0 +1,25 @@
+[h1]Trait Ranks[/h1]
+
+When you start a new run, upgrade the traits you like or take a tougher drawback for more trait points. This mod adds rank II to 40 vanilla traits, and eight of them can reach rank III.
+
+[h2]How to upgrade[/h2]
+[list]
+[*]In New Game → Traits, select a vanilla trait, then click its original slot in Available Traits to upgrade it.
+[*]Hover for the next rank's full effect and point cost. An upgraded trait still uses one slot.
+[*]Selected Traits and the in-game status tab show your current rank. Gold marks the highest rank.
+[/list]
+
+[h2]A few new starting options[/h2]
+[list]
+[*][b]Vigilant II[/b] · Keep overnight burglary protection. Spend 4 points to start with a Security Alarm and a preinstalled Transmitter Module.
+[*][b]Handy II[/b] · Start with a toolbox with six unlocked slots and six tools, including a Flashlight and a Scav Scanner.
+[*][b]Prime Real Estate III[/b] · Expect three extra regular customers per day and pay 300 extra Credits in initial rent. The extra customers count toward the regular customer forecast.
+[*][b]Proficient Scavenger III[/b] · Get four extra searches on each Dumping Grounds trip. [b]Secret Admirer III[/b] guarantees a gift on the opening after four consecutive openings without one.
+[*][b]Hoarder III[/b] · Your starting rest and service piles each take 20 steps to clear, and the starting tool pile needs five tools. Piles created later follow their own rules.
+[*][b]Nicotine, narcotic, and alcohol addictions[/b] · Ranks II and III add a weekly specialist merchant. Rank III adds one matching item at the start and can still be removed with a Mind Reprogrammer.
+[/list]
+
+[h2]Saves and compatibility[/h2]
+Supports Simplified Chinese and English, with no required dependencies. Starting cash, gear, and debris are granted when a run is created. Existing saves do not receive those starting items retroactively. Piles delivered later by the Garbage Service mod keep their usual rules.
+
+By Cycbloom

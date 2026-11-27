@@ -45,12 +45,11 @@ namespace TraitRanks
             NewGamePerksFrame ___frame, bool ___firstRun)
         {
             Rank rank;
-            if (__0.childCount == 0 ||
-                (!Catalog.ByBase.TryGetValue(__1.id, out rank) && __1.id != Catalog.AlertId))
+            if (__0.childCount == 0 || !Catalog.ByBase.TryGetValue(__1.id, out rank))
                 return;
 
             Transform slot = __0.GetChild(__0.childCount - 1);
-            if (rank == null || __4 || ___firstRun)
+            if (__4 || ___firstRun)
             {
                 DrawBadge(___frame, slot, rank, __1);
                 return;

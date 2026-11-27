@@ -1,0 +1,3 @@
+给 40 项原版开局特性加上二级，8 项还能升到三级。选中特性后，点「可用特性」中的原格升级。支持简体中文和英文。
+
+Upgrade 40 vanilla starting traits to rank II and eight to rank III. Select a trait, then click its original slot in Available Traits to upgrade. Simplified Chinese and English supported.

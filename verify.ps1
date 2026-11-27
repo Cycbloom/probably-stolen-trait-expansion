@@ -33,7 +33,7 @@ try {
         $originals.Add($perk.id, $perk.cost)
     }
     $thirdIds = New-Object System.Collections.Generic.List[string]
-    $expectedTotals = @{ colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
+    $expectedTotals = @{ alert = 4; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
     $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
     $expectedThirdTotals = @{
         nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
@@ -67,7 +67,7 @@ try {
         }
         $originals.Remove($id)
     }
-    $singleRank = @([StartingPerkList]::ALERT, 'maimed', 'banned_commissary', 'illiterate',
+    $singleRank = @('maimed', 'banned_commissary', 'illiterate',
         'short_sleeper', 'minimalist', 'ascetic', 'tapehead', 'makeshift_reactor')
     $missing = @($singleRank | Where-Object { !$originals.ContainsKey($_) })
     if ($originals.Count -ne $singleRank.Count -or $missing.Count -ne 0) {

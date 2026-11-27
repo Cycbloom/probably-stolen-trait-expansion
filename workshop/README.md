@@ -1,0 +1,23 @@
+# 特质进阶 · 工坊发布准备
+
+工坊标题、简体中文和英文正文沿用《垃圾场拓展》的分语言方式。署名 Cycbloom，分类可选 `Mod`、`Gameplay`、`Simplified Chinese` 和 `English`。
+
+| 发布字段 | 文件 |
+| --- | --- |
+| 中文标题和正文 | `title.zh-CN.txt`、`description.zh-CN.txt` |
+| 英文标题和正文 | `title.en.txt`、`description.en.txt` |
+| 简介备选 | `description-short.txt` |
+| 条目封面 | `assets/preview.jpg` |
+| 展示图 | `gallery/01-upgrade-flow.jpg`、`gallery/02-example-effects.jpg` |
+| 上传内容目录 | `release/TraitRanks/` |
+| 手动安装包 | `release/TraitRanks-<版本号>.zip` |
+
+两张展示图是独立绘制的作用示意。推荐先放升级入口，再放效果示例。封面和展示图在创建工坊条目时单独上传。发布内容目录只包含本模组 DLL 和清单。
+
+在 PowerShell 7 中运行 `./workshop/Prepare-Workshop.ps1` 可重新构建并准备上传目录。脚本会核验素材和模组清单，并在发布目录生成 SHA-256 清单。首次提交由作者在 Steam 或游戏的工坊上传入口完成。
+
+## 心向革命军 II 答疑
+
+开局革命军声望为 +30。第 8 天过后，已解锁「市场委托」且达到革命军的委托门槛后，每周四从原版革命军委托里额外抽一次。原版声望门槛为 20，实际发布仍遵守原版委托检查。池中包含奥克西莫注射器、废金属、安保钥匙卡和加工肉委托。若抽中的同一委托正在进行，会跳过重复发布。
+
+原版特质的周一委托和原版周五的 80% 抽取继续生效。

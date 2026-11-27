@@ -52,11 +52,9 @@ namespace TraitRanks
     internal static class Catalog
     {
         internal const string AlertId = StartingPerkList.ALERT;
-        internal const string RetiredAlertUpgradeId = Core.Id + "." + AlertId + "_2";
         internal const string WorkingPipesId = "working_pipes";
         internal static readonly string[] RetiredUpgradeIds =
         {
-            RetiredAlertUpgradeId,
             Core.Id + ".maimed_2",
             Core.Id + ".banned_commissary_2",
             Core.Id + ".illiterate_2",
@@ -68,6 +66,7 @@ namespace TraitRanks
         };
         internal static readonly Rank[] All =
         {
+            new Rank(AlertId, 2, "夜间不会遭遇盗窃。开局自带 1 台警报器，已装好 1 个传输模组。警报器启用后，模组可提高所选派系的声望。", "Your store cannot be burglarized at night. Start with a Security Alarm with one Transmitter Module installed. While the alarm is active, the module earns Reputation with its selected faction."),
             new Rank("saving", 1, "开局时额外获得 250 信用点。", "Begin the run with 250 extra Credits.",
                 1, "开局时额外获得 350 信用点。", "Begin the run with 350 extra Credits.", replaceSecondAtThird: true),
             new Rank("bad_lease", -1, "初始房租增加 80 信用点。", "Your initial rent costs 80 extra Credits."),
@@ -109,7 +108,7 @@ namespace TraitRanks
                 0, "每天多来 3 名普通顾客，初始房租增加 300 信用点。", "Three more regular customers visit each day, and initial rent costs 300 extra Credits.", replaceSecondAtThird: true),
             new Rank(WorkingPipesId, 2, "开局时水管已接通，可从水龙头取用不限量的锈水。另获得 1 盏紫外线灯和 1 台水质扫描仪。", "Your water lines are connected from day one, with an unlimited supply of Rustwater. Begin with one UV Lamp and one AquaScan."),
             new Rank("vending", 2, "开局时，店门口已装好一台自动贩卖机，能在夜间自动卖货。容量和吸引力均已升满，附带 1 枚满电电池。", "Begin with an overnight Vending Machine installed outside the Store. Its capacity and attractiveness are fully upgraded, and it comes with a fully charged energy cell."),
-            new Rank("revolution_sympathizer", 1, "开局时革命军声望增加 30 点。满足市场委托条件后，会更频繁地收到革命军的委托。在原有排期之外，每周固定再发一条革命军委托。", "Begin with 30 extra Revolution Reputation. Once you qualify for Marketplace Requests, the Revolution posts more often. You get one guaranteed extra Revolution request each week."),
+            new Rank("revolution_sympathizer", 1, "开局时革命军声望增加 30 点。第 8 天过后，满足市场委托条件时，每周四额外从革命军的原版委托中抽取一条。已有同一委托时不会重复发布。", "Begin with 30 extra Revolution Reputation. After day 8, once you qualify for Marketplace Requests, one extra request is drawn from the Revolution's regular pool each Thursday. An active request will not be posted twice."),
             new Rank("degenerative_osteoarthritis", -1, "每过 5 天，你的拾荒次数上限减少 1 次。上限低于 3 次时，你将无法拾荒。开局额外获得 2 份外用药绷带。", "Your scavenging limit drops by one every five days. Once it falls below three, you can no longer scavenge. Begin with two extra topical medication bandages."),
             new Rank("known_snitch", -2, "通缉名单上的顾客不会光顾你的店铺。开局时，革命军和黑市的声望各减少 20 点。", "Wanted customers stay away from your Store. Begin with 20 less Reputation with both the Revolution and the Black Market.")
         };

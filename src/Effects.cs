@@ -45,9 +45,22 @@ namespace TraitRanks
                 Give("uv_filter");
                 Give("aquascan");
             }
+            if (Core.Active(Catalog.AlertId))
+                GiveAlarmWithTransmitter();
             if (Core.Active("vending"))
                 UpgradeStartingVendingMachine();
             AddictionSuppliers.GiveStartingItems();
+        }
+
+        private static void GiveAlarmWithTransmitter()
+        {
+            GameItem alarm = ModHelper.SpawnItem("security_alarm");
+            if (alarm == null) return;
+
+            GameItem transmitter = ModHelper.SpawnItem("alarm_module_transmitter");
+            if (transmitter != null && GraphUtils.TryAcceptAll(MachineHelper.GetModuleInv(alarm), transmitter, -1) > 0)
+                Give(transmitter);
+            Give(alarm);
         }
 
         private static void UpgradeStartingVendingMachine()

@@ -1,6 +1,7 @@
 # 构建产物（由 build.ps1 生成，不入库）
 dist/
 obj/
+workshop/release/
 
 # 运行时调试文件
 *.pdb
