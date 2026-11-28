@@ -3,7 +3,7 @@
   <ID>traitranks</ID>
   <Name>可能是原版特性拓展</Name>
   <Author>Cycbloom</Author>
-  <ModVersion>1.9.18</ModVersion>
+  <ModVersion>1.9.19</ModVersion>
   <Description>为 39 项原版开局特性增加二级，其中 10 项还能升到三级。选中特性后，点击「可用特性」里的原格升级。支持 11 种语言。</Description>
   <GameVersions>
     <!-- 保留历史标记 0.46D，并声明覆盖 1.0.0.x 修订版的 1.0.0。 -->
