@@ -147,6 +147,8 @@ try {
     $startRemoval = $mindType.GetMethod('Prefix', $static)
     $finishRemoval = $mindType.GetMethod('Finalizer', $static)
     $allowRemoval = $mod.GetType('TraitRanks.LockedAddictionRemoval').GetMethod('Prefix', $static)
+    $mindUpgrades = $mod.GetType('TraitRanks.MindRankUpgrades')
+    $rankForMindUI = $mindUpgrades.GetMethod('CurrentRankDefinition', $static)
     $synaprest = $mod.GetType('TraitRanks.SynaprestEligibility')
     $canUseSynaprest = $synaprest.GetMethod('Postfix', $static)
     $filterSynaprest = $synaprest.GetMethod('FilterCurable', $static)
@@ -191,6 +193,10 @@ try {
             if ($args[1] -ne 2) { throw "Expected two charges for $id II" }
 
             $marker.id = "traitranks.$($id)_3"
+            $third = $rankType.GetField('Third', $instance).GetValue($rank)
+            if (![object]::ReferenceEquals($third, $rankForMindUI.Invoke($null, @($rank, $original)))) {
+                throw "Mind Reprogrammer UI does not show the level-3 definition for $id"
+            }
             $args = [object[]]@($original, [int]1)
             $pricePatch.Invoke($null, $args)
             if ($args[1] -ne 3 -or $allowRemoval.Invoke($null, @($id))) {
@@ -234,6 +240,62 @@ try {
     "PASS Mind Reprogrammer addiction charges and removal scope"
     "PASS Synaprest eligibility and curable candidate filtering"
     "PASS Lottery representative adds Monday at II and Saturday at III"
+
+    $nextMindUpgrade = $mindUpgrades.GetMethod('TryGetUpgrade', $static)
+    $setMindUpgrade = $mindUpgrades.GetMethod('SetUpgradeMarker', $static)
+    $editable = [MindReprogrammerHelper]::GetEditablePerks()
+    $storeField.SetValue($null, $store)
+    try {
+        foreach ($id in @('intimidating', 'proficient_scavenger', 'alert')) {
+            $store.startingPerks.Clear()
+            $original = ($editable | Where-Object id -EQ $id | Select-Object -First 1).PSObject.BaseObject
+            $rank = ($ranks | Where-Object { $rankType.GetField('Id', $instance).GetValue($_) -eq $id } | Select-Object -First 1).PSObject.BaseObject
+            $registry.Add($id, $rank)
+            $rankType.GetField('Original', $instance).SetValue($rank, $original)
+            $secondMarker = [StartingPerk]::new()
+            $secondMarker.id = "traitranks.$($id)_2"
+            $rankType.GetField('Marker', $instance).SetValue($rank, $secondMarker)
+            $thirdMarker = [StartingPerk]::new()
+            $thirdMarker.id = "traitranks.$($id)_3"
+            if ($id -eq 'proficient_scavenger') { $rankType.GetField('Marker3', $instance).SetValue($rank, $thirdMarker) }
+
+            $args = [object[]]@($original, $null, [int]0)
+            if ($nextMindUpgrade.Invoke($null, $args)) { throw "Unowned trait $id could skip level I" }
+            $store.startingPerks.Add($original)
+            $args = [object[]]@($original, $null, [int]0)
+            $canUpgrade = $nextMindUpgrade.Invoke($null, $args)
+            if ($id -eq 'alert') {
+                if ($canUpgrade) { throw 'Mind Reprogrammer allowed an opening equipment upgrade' }
+                continue
+            }
+            $cost = if ($id -eq 'intimidating') { 2 } else { 1 }
+            if (!$canUpgrade -or $args[2] -ne $cost -or $args[1] -ne $secondMarker) { throw "Wrong I to II upgrade for $id" }
+            $setMindUpgrade.Invoke($null, @($store.startingPerks, $rank, $secondMarker))
+            if ($store.startingPerks.Count -ne 2 -or !$store.startingPerks.Contains($original)) {
+                throw "Rank upgrade did not retain original $id"
+            }
+            $args = [object[]]@($original, [int]0)
+            $pricePatch.Invoke($null, $args)
+            if ($args[1] -ne ($original.cost + $cost)) { throw "Wrong removal price after upgrading $id" }
+
+            $args = [object[]]@($original, $null, [int]0)
+            if ($id -eq 'proficient_scavenger') {
+                if (!$nextMindUpgrade.Invoke($null, $args) -or $args[2] -ne 1 -or $args[1] -ne $thirdMarker) {
+                    throw 'Scavenger could not upgrade from II to III at the incremental cost'
+                }
+                $setMindUpgrade.Invoke($null, @($store.startingPerks, $rank, $thirdMarker))
+                if ($store.startingPerks.Count -ne 2 -or $store.startingPerks.Contains($secondMarker) -or
+                    !$store.startingPerks.Contains($thirdMarker)) { throw 'Scavenger upgrade did not replace the previous rank marker' }
+                $args = [object[]]@($original, $null, [int]0)
+            }
+            if ($nextMindUpgrade.Invoke($null, $args)) { throw "Mind Reprogrammer could upgrade $id past its maximum" }
+        }
+    }
+    finally {
+        $registry.Clear()
+        $storeField.SetValue($null, $previousStore)
+    }
+    "PASS Mind Reprogrammer requires the previous rank and charges the upgrade difference"
 
     $guardActivation = $synaprest.GetNestedType('GuardActivation', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
     $injector = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
@@ -392,6 +454,7 @@ try {
         'HoarderDebris' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
+        'MindRankUpgrades' = @([MindReprogrammerHelper].GetMethod('RebuildList', $static))
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
         'SynaprestEligibility+CureRandom' = @([HealthData].GetMethod('RemoveOneRandomAddiction'))
     }

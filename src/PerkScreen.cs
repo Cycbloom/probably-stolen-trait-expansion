@@ -160,7 +160,7 @@ namespace TraitRanks
             }
         }
 
-        private static void AddBadge(Transform slot, Rank rank, StartingPerk perk, TMP_Text fontSource)
+        internal static void AddBadge(Transform slot, Rank rank, StartingPerk perk, TMP_Text fontSource)
         {
             var badge = new GameObject(BadgeName, typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)badge.transform;

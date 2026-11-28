@@ -9,6 +9,7 @@ The mod adds rank II to 39 vanilla starting traits, and ten of them can reach ra
 [*]In New Game → Traits, select a vanilla trait, then click its original slot in Available Traits to upgrade it.
 [*]Hover to see the next rank's full effect and how it changes your points. An upgraded trait still uses one slot.
 [*]Selected Traits and the in-game status tab show your current rank. Gold marks the highest rank.
+[*]The Mind Reprogrammer shows active trait ranks and can upgrade certain traits you already have, such as Intimidating. An upgrade costs the difference in points between ranks.
 [/list]
 
 [h2]A few new starting options[/h2]
