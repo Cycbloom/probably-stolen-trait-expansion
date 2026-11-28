@@ -179,18 +179,23 @@ namespace TraitRanks
                 partner.Assembly == null || toolPatch != null || rewardPatch != null)
                 return;
 
-            var tool = partner.Assembly.GetType("HeXiaoLu.GarbageService.ToolClearPatch");
-            var reward = partner.Assembly.GetType("HeXiaoLu.GarbageService.RewardBoostPatch");
-            if (tool != null)
-                toolPatch = AccessTools.Method(tool, "Prefix", new[] { typeof(GameItem), typeof(GameItem) });
-            if (reward != null)
-                rewardPatch = AccessTools.Method(reward, "Postfix", new[] { typeof(object[]) });
             try
             {
-                if (toolPatch != null)
-                    Harmony.Patch(toolPatch, prefix: new HarmonyMethod(typeof(GarbageServiceCompatibility), "GuardToolClear"));
-                if (rewardPatch != null)
-                    Harmony.Patch(rewardPatch, prefix: new HarmonyMethod(typeof(GarbageServiceCompatibility), "GuardClearReward"));
+                var toolType = partner.Assembly.GetType("HeXiaoLu.GarbageService.ToolClearPatch");
+                var rewardType = partner.Assembly.GetType("HeXiaoLu.GarbageService.RewardBoostPatch");
+                var tool = toolType == null ? null : AccessTools.Method(toolType, "Prefix", new[] { typeof(GameItem), typeof(GameItem) });
+                var reward = rewardType == null ? null : AccessTools.Method(rewardType, "Postfix", new[] { typeof(object[]) });
+                if (tool == null || !tool.IsStatic || tool.ReturnType != typeof(bool) ||
+                    reward == null || !reward.IsStatic || reward.ReturnType != typeof(void))
+                {
+                    Core.Log.Warning("Garbage Service compatibility targets have changed. Compatibility patches were skipped.");
+                    return;
+                }
+
+                Harmony.Patch(tool, prefix: new HarmonyMethod(typeof(GarbageServiceCompatibility), "GuardToolClear"));
+                toolPatch = tool;
+                Harmony.Patch(reward, prefix: new HarmonyMethod(typeof(GarbageServiceCompatibility), "GuardClearReward"));
+                rewardPatch = reward;
             }
             catch (Exception ex)
             {

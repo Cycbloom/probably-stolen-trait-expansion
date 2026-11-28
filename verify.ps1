@@ -179,6 +179,25 @@ try {
     $store = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([PlayerStore])
     $store.startingPerks = [System.Collections.Generic.List[StartingPerk]]::new()
     $store.healthData = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([HealthData])
+
+    $active = $mod.GetType('TraitRanks.Core').GetMethod('Active', $static)
+    $supplierQuote = $supplierType.GetNestedType('SupplierPrice', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
+    $storeField.SetValue($null, $null)
+    try {
+        $rank = $ranks | Where-Object { $rankType.GetField('Id', $instance).GetValue($_) -eq 'saving' } | Select-Object -First 1
+        $registry.Add('saving', $rank)
+        $quote = [object[]]@($null, [long]100)
+        $supplierQuote.Invoke($null, $quote)
+        if ([PlayerStore]::HasInstance -or $active.Invoke($null, @('saving')) -or $quote[1] -ne 100) {
+            throw 'A menu-time pricing or rank check unexpectedly created a player store'
+        }
+    }
+    finally {
+        $registry.Clear()
+        $storeField.SetValue($null, $previousStore)
+    }
+    "PASS Menu-time rank and pricing checks leave the player store uninitialized"
+
     $storeField.SetValue($null, $store)
     try {
         $args = [object[]]@([HealthData]::CanUseSynaprest())
@@ -510,6 +529,26 @@ try {
         }
     }
     "PASS Showcase forecast and customer scheduling share native category selection"
+
+    $mindRebuild = [MindReprogrammerHelper].GetMethod('RebuildList', $static)
+    $upgradeRows = $mindUpgrades.GetMethod('Transpiler', $static)
+    foreach ($costFirst in @($true, $false)) {
+        $instructions = $readInstructions.Invoke($null, @($mindRebuild, $null))
+        if ($costFirst) {
+            $instructions = $costReads.Invoke($null, @($instructions, $mindRebuild))
+            $instructions = $upgradeRows.Invoke($null, @(,$instructions))
+        } else {
+            $instructions = $upgradeRows.Invoke($null, @(,$instructions))
+            $instructions = $costReads.Invoke($null, @($instructions, $mindRebuild))
+        }
+        foreach ($name in @('AddUpgradeButton', 'ResolveCost')) {
+            if (@($instructions | Where-Object { $_.operand -is [Reflection.MethodInfo] -and $_.operand.Name -eq $name }).Count -ne 1) {
+                throw "Combined Mind Reprogrammer patches did not keep $name"
+            }
+        }
+    }
+    "PASS The Mind Reprogrammer list composes the price and upgrade patches in both orders"
+
     foreach ($case in $cases.GetEnumerator()) {
         $type = $mod.GetType('TraitRanks.' + $case.Key)
         $targets = $case.Value

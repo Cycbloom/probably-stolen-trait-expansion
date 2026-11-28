@@ -3,7 +3,20 @@ param([switch]$UseCheckedBuild)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $project 'dist'
-if (!$UseCheckedBuild) {
+. (Join-Path $project 'BuildReceipt.ps1')
+$canReuse = $false
+if ($UseCheckedBuild) {
+    try {
+        $receipt = Get-Content -LiteralPath (Join-Path $dist 'checked-build.json') -Raw | ConvertFrom-Json
+        $hashes = @(Get-TraitRanksBuildHashes -Project $project -GameRoot $receipt.GameRoot)
+        $canReuse = ($hashes -join "`n") -ceq ($receipt.Hashes -join "`n")
+    }
+    catch {
+        $canReuse = $false
+    }
+    if (!$canReuse) { 'Checked build is missing or stale. Rebuilding.' }
+}
+if (!$canReuse) {
     & (Join-Path $project 'build.ps1') -Check
 }
 
@@ -23,11 +36,11 @@ $release = Join-Path $PSScriptRoot 'release'
 $staged = Join-Path $release 'TraitRanks'
 New-Item -ItemType Directory -Force -Path $staged | Out-Null
 $content = @('manifest.xml', 'TraitRanks.dll')
+if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object { $_.PSIsContainer -or $_.Name -notin $content }).Count) {
+    throw 'The workshop content directory contains unexpected files.'
+}
 foreach ($file in $content) {
     Copy-Item -LiteralPath (Join-Path $dist $file) -Destination $staged -Force
-}
-if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object { $_.Name -notin $content }).Count) {
-    throw 'The workshop content directory contains unexpected files.'
 }
 $archive = Join-Path $release "TraitRanks-$version.zip"
 Compress-Archive -LiteralPath $staged -DestinationPath $archive -Force

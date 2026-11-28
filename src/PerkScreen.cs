@@ -221,6 +221,7 @@ namespace TraitRanks
             var display = new List<StartingPerk>(perks.Count);
             foreach (StartingPerk perk in perks)
             {
+                if (perk == null) continue;
                 Rank rank;
                 if (System.Array.IndexOf(Catalog.RetiredUpgradeIds, perk.id) >= 0 ||
                     Catalog.BySave.ContainsKey(perk.id) ||

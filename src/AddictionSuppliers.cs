@@ -110,6 +110,8 @@ namespace TraitRanks
             [HarmonyPostfix]
             private static void Postfix(GameItem __instance, ref long __result)
             {
+                if (!PlayerStore.HasInstance) return;
+
                 PlayerStore store = PlayerStore.Instance;
                 StoreClientInstance current = store.currentClientInstance;
                 if (current == null)

@@ -114,43 +114,32 @@ namespace TraitRanks
 
         internal static bool Active(string id)
         {
-            Rank rank;
-            if (!Catalog.ByBase.TryGetValue(id, out rank))
-                return false;
-
-            PlayerStore store = PlayerStore.Instance;
-            if (store.startingPerks == null)
-                return false;
-
-            bool hasBase = false;
-            bool hasUpgrade = false;
-            foreach (StartingPerk perk in store.startingPerks)
-            {
-                hasBase |= perk.id == id;
-                hasUpgrade |= perk.id == rank.SaveId || (rank.HasThird && perk.id == rank.SaveId3);
-                if (hasBase && hasUpgrade)
-                    return true;
-            }
-            return false;
+            return HasRankMarker(id, false);
         }
 
         internal static bool Active3(string id)
         {
+            return HasRankMarker(id, true);
+        }
+
+        private static bool HasRankMarker(string id, bool thirdOnly)
+        {
             Rank rank;
-            if (!Catalog.ByBase.TryGetValue(id, out rank) || !rank.HasThird)
+            if (!Catalog.ByBase.TryGetValue(id, out rank) || (thirdOnly && !rank.HasThird) || !PlayerStore.HasInstance)
                 return false;
 
-            PlayerStore store = PlayerStore.Instance;
-            if (store.startingPerks == null)
+            List<StartingPerk> perks = PlayerStore.Instance.startingPerks;
+            if (perks == null)
                 return false;
 
             bool hasBase = false;
-            bool hasThird = false;
-            foreach (StartingPerk perk in store.startingPerks)
+            bool hasMarker = false;
+            foreach (StartingPerk perk in perks)
             {
+                if (perk == null) continue;
                 hasBase |= perk.id == id;
-                hasThird |= perk.id == rank.SaveId3;
-                if (hasBase && hasThird)
+                hasMarker |= (!thirdOnly && perk.id == rank.SaveId) || (rank.HasThird && perk.id == rank.SaveId3);
+                if (hasBase && hasMarker)
                     return true;
             }
             return false;

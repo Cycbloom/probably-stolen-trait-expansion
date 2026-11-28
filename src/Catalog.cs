@@ -6,6 +6,8 @@ namespace TraitRanks
     internal sealed class Rank
     {
         internal readonly string Id;
+        internal readonly string SaveId;
+        internal readonly string SaveId3;
         internal readonly int Delta;
         internal readonly string Chinese;
         internal readonly string English;
@@ -25,6 +27,8 @@ namespace TraitRanks
             int? delta3 = null, string chinese3 = null, string english3 = null, bool replaceSecondAtThird = false)
         {
             Id = id;
+            SaveId = Core.Id + "." + id + "_2";
+            SaveId3 = Core.Id + "." + id + "_3";
             Delta = delta;
             Chinese = chinese;
             English = english;
@@ -34,8 +38,6 @@ namespace TraitRanks
             this.replaceSecondAtThird = replaceSecondAtThird;
         }
 
-        internal string SaveId { get { return Core.Id + "." + Id + "_2"; } }
-        internal string SaveId3 { get { return Core.Id + "." + Id + "_3"; } }
         internal bool HasThird { get { return Delta3.HasValue; } }
         internal int ThirdCost { get { return Original.cost + Delta + Delta3.Value; } }
         internal string Effect { get { return Core.Chinese ? Chinese : English; } }
