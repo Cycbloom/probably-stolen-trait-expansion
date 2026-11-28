@@ -1,4 +1,4 @@
-# 原版特性增强 · Vanilla Trait Enhancements
+# 可能是原版特性拓展 · Probably Vanilla Trait Expansion
 
 为 Probably Stolen 新游戏的 39 项原版起始天赋加入二级，其中节俭、高昂房租、黄金地段、熟练拾荒者、神秘仰慕者、囤积癖和四种成瘾另有三级。肢体残缺、被配给站拒之门外、文盲、短眠者、极简主义者、苦行者、磁带迷、简易反应堆与退行性骨关节炎保留原版一级。进入「新游戏 → 天赋」，从上方「可用特性」选中一级。上方原格会显示可点的二级，有三级时升到二级后原格会显示三级。悬停上方可查看升级所需的点数和效果。下方「已选特性」显示当前等级，点击该格可移除。
 
@@ -29,6 +29,6 @@
 
 ## 构建与本地安装
 
-在 PowerShell 7 中运行 `./build.ps1 -Check -Install`。脚本对照本机游戏 DLL 编译，运行官方扫描器，检查天赋覆盖和补丁位置，再将 DLL、清单和 `Localization` 目录复制到 `Mods/TraitRanks`。在游戏主菜单的「改装件」中启用「原版特性增强」，然后重启游戏。
+在 PowerShell 7 中运行 `./build.ps1 -Check -Install`。脚本对照本机游戏 DLL 编译，运行官方扫描器，检查天赋覆盖和补丁位置，再将 DLL、清单和 `Localization` 目录复制到 `Mods/TraitRanks`。在游戏主菜单的「改装件」中启用「可能是原版特性拓展」，然后重启游戏。
 
 二级效果和点数集中定义于 `src/Catalog.cs`。构建与检查使用 Steam 公开版 1.0.0.x（build 26525552）；早期版本曾在测试分支 100-Rev16（build 26772488）上验证。模组使用游戏自带的起始天赋注册和 Harmony 加载机制。 [官方起始天赋接口](https://github.com/dragonpan2/probably-stolen-modding/blob/main/ModdingGuide.zh-CN.md#起始天赋)

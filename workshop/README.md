@@ -1,4 +1,4 @@
-# 原版特性增强 · 工坊发布准备
+# 可能是原版特性拓展 · 工坊发布准备
 
 工坊标题、简体中文和英文正文沿用《垃圾场拓展》的分语言方式。署名 Cycbloom，分类可选 `Mod`、`Gameplay`、`Simplified Chinese` 和 `English`。
 
@@ -8,11 +8,11 @@
 | 英文标题和正文 | `title.en.txt`、`description.en.txt` |
 | 简介备选 | `description-short.txt` |
 | 条目封面 | `assets/preview.jpg` |
-| 展示图 | `gallery/01-upgrade-flow.jpg`、`gallery/02-example-effects.jpg` |
+| 展示图 | `gallery/01-available-traits-page-1.png`、`gallery/02-available-traits-page-2.png`、`gallery/03-selected-trait-ranks.png` |
 | 上传内容目录 | `release/TraitRanks/` |
 | 手动安装包 | `release/TraitRanks-<版本号>.zip` |
 
-两张展示图是独立绘制的作用示意。推荐先放升级入口，再放效果示例。封面和展示图在创建工坊条目时单独上传，当前图片仍使用旧标题，待作者更换。发布内容目录只包含本模组 DLL 和清单。
+三张展示图按顺序上传，依次为「可用特性」第一页、第二页，以及完整的「已选特性」界面。第三张包含底部的可用特性点数、特性数量和「继续」按钮。封面和展示图在创建工坊条目时单独上传。现有封面仍带旧标题。发布内容目录包含模组 DLL、清单和 Localization 目录。
 
 在 PowerShell 7 中运行 `./workshop/Prepare-Workshop.ps1` 可重新构建并准备上传目录。脚本会核验素材和模组清单，并在发布目录生成 SHA-256 清单。首次提交由作者在 Steam 或游戏的工坊上传入口完成。
 

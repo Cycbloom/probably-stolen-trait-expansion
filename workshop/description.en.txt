@@ -1,4 +1,4 @@
-[h1]Vanilla Trait Enhancements[/h1]
+[h1]Probably Vanilla Trait Expansion[/h1]
 
 Upgrade the vanilla traits you already pick for a new piece of equipment, more scavenging searches, or extra customers. You can also take a tougher drawback to earn more trait points.
 
@@ -12,18 +12,27 @@ The mod adds rank II to 39 vanilla starting traits, and ten of them can reach ra
 [*]The Mind Reprogrammer shows active trait ranks and can upgrade certain traits you already have, such as Intimidating. An upgrade costs the difference in points between ranks.
 [/list]
 
-[h2]A few new starting options[/h2]
+Here are some examples.
+
+[h2]Positive trait examples[/h2]
 [list]
 [*][b]Vigilant II[/b] · Spend 3 points in total and keep overnight burglary protection. Start with a Security Alarm fitted with a Transmitter Module and a half-charged battery. The module earns Reputation with its selected faction while the alarm is active.
 [*][b]Handy II[/b] · Start with a toolbox with six unlocked slots and six tools, including a Flashlight and a Scav Scanner.
-[*][b]Prime Real Estate III[/b] · Add two slots to the daily regular customer forecast, up to a total of six. The display can attract a buyer for one additional product category. Initial rent costs 300 extra Credits.
-[*][b]Proficient Scavenger III[/b] · Get four extra searches on each Dumping Grounds trip. [b]Secret Admirer III[/b] guarantees a gift on the opening after four consecutive openings without one.
-[*][b]Hoarder III[/b] · Your starting rest and service piles each take 20 steps to clear, and the starting tool pile needs five tools. Piles created later follow their own rules.
-[*][b]Nicotine, narcotic, and alcohol addictions[/b] · Ranks II and III add a weekly specialist merchant. Rank III adds one matching item at the start and can still be removed with a Mind Reprogrammer.
-[*][b]Gambling Addiction III[/b] · Start with two lottery tickets. The lottery representative visits three times a week, and a Mind Reprogrammer can still remove the trait.
+[*][b]Proficient Scavenger III[/b] · Get four extra searches on each Dumping Grounds trip.
+[*][b]Secret Admirer III[/b] · After opening four times in a row without a gift, you are guaranteed one the next time you open.
+[*][b]Prime Real Estate III (0 points)[/b] · Add two daily regular customer slots within the vanilla cap of six. The display can attract a buyer for one more distinct product category. Initial rent costs 300 extra Credits.
+[/list]
+
+[h2]Negative trait examples[/h2]
+[list]
+[*][b]Bad Lease III[/b] · Initial rent costs 120 extra Credits and grants 3 trait points.
+[*][b]Public Enemy II[/b] · Start with 25 less Reputation with every faction.
+[*][b]Awful Negotiator II[/b] · You cannot haggle, and an 8% penalty applies to your trades.
+[*][b]Nicotine Addiction III[/b] · Withdrawal imposes a 10% trade penalty. A tobacco seller visits weekly, and you start with one extra pack of genuine, inspectable cigarettes. A Synaprest Injector cannot cure the addiction. A Mind Reprogrammer can still remove it.
+[*][b]Sentinel Collapse Disorder II[/b] · Start with 19 points of damage. At 20 you die. You start with two genuine Immunivax Injectors and still need regular injections.
 [/list]
 
 [h2]Saves and compatibility[/h2]
-Supports Simplified Chinese and English, with no required dependencies. Starting cash, gear, and debris are granted when a run is created. Existing saves do not receive those starting items retroactively. Piles delivered later by the Garbage Service mod keep their usual rules.
+The mod supports 11 in-game languages, including Simplified Chinese and English, with no required dependencies. Starting cash, gear, and debris are granted when a run is created. Existing saves do not receive those starting items retroactively. Piles delivered later by the Garbage Service mod keep their usual rules.
 
 By Cycbloom

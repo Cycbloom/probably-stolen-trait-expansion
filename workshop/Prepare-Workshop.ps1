@@ -22,7 +22,7 @@ if (!$canReuse) {
 
 $preview = Get-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/preview.jpg')
 if ($preview.Length -ge 1MB) { throw 'Workshop preview must be smaller than 1 MB.' }
-foreach ($file in @('gallery/01-upgrade-flow.jpg', 'gallery/02-example-effects.jpg')) {
+foreach ($file in @('gallery/01-available-traits-page-1.png', 'gallery/02-available-traits-page-2.png', 'gallery/03-selected-trait-ranks.png')) {
     if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $file) -PathType Leaf)) { throw "Missing $file" }
 }
 

@@ -1,6 +1,6 @@
 # 工坊素材来源
 
-封面使用 Codex 内置 imagegen。以下是本次调用的提示词。两张功能示意图由 `render-gallery.py` 独立绘制。
+封面使用 Codex 内置 imagegen。以下是本次调用的提示词。三张工坊展示图是作者提供的实机截图，保存在 `workshop/gallery/`。
 
 ## 初稿
 
