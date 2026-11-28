@@ -1,5 +1,7 @@
 [h1]Probably Vanilla Trait Expansion[/h1]
 
+[b]Open-source license[/b] · The source code for this mod is released under the MIT License.
+
 Upgrade the vanilla traits you already pick for a new piece of equipment, more scavenging searches, or extra customers. You can also take a tougher drawback to earn more trait points.
 
 The mod adds rank II to 39 vanilla starting traits, and ten of them can reach rank III.

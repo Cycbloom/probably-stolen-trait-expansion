@@ -1,11 +1,7 @@
 # 工坊素材来源
 
-封面使用 Codex 内置 imagegen。以下是本次调用的提示词。三张工坊展示图是作者提供的实机截图，保存在 `workshop/gallery/`。
+封面由 Codex 内置 imagegen 生成。第三张实机截图用于参考四叶草 II、钥匙 III 和酒杯 III 的造型。旧封面用于参考店铺氛围。三张展示图为作者提供的实机截图，保存在 `workshop/gallery/`。
 
-## 初稿
+## 封面提示词
 
-> Use case: ads-marketing. Create a square original Steam Workshop cover illustration for a game mod called Trait Ranks. A quiet dystopian salvage shop counter at night, three prominent small enamel trait tokens on a compact stand in the foreground: one muted cyan token marked I, one brighter teal token marked II, one gold token marked III. All three markings must be legible. A single warm tungsten lamp, petrol-blue and charcoal shadows, restrained grime, richly composed but clear at thumbnail size. Original detailed pixel-art illustration with clean deliberate pixels, no fake screenshot and no resemblance to a specific existing game's assets. The foreground tokens sit in the lower half, upper quarter has clean dark negative space for a separate title overlay. No text other than I, II, III. No watermarks. Square.
-
-## 加标题
-
-> Use case: precise-object-edit. Preserve the existing square pixel-art illustration unchanged, particularly all three fully visible I, II and III enamel tokens and the lamp. Add a clean, centered bilingual title in the dark empty top quarter, with exactly these lines: “特质进阶” (large, warm ivory, bold block lettering) and “TRAIT RANKS” (smaller, widely spaced, muted teal). At the very bottom add only a discreet ivory signature “CYCBLOOM”, centered. Do not add any other text, labels, lines, symbols or objects. Ensure the Chinese title is exact, with the glyphs 特 质 进 阶. Steam Workshop cover readable at thumbnail size.
+> Use case: ads-marketing. Create a square Steam Workshop cover for the game mod. The first reference image is the user’s screenshot of the selected rank II and III traits; draw original chunky pixel-art interpretations inspired by the four-leaf clover (II), brass key (III) and red cocktail glass (III) seen there. Create distinct oversized game-like icon tiles with dark purple interiors, cool teal beveled rims and small gold II or III tags at the upper right. The second reference is the retired cover; borrow only its dim salvage shop atmosphere, with a charcoal-violet backdrop and restrained warm light. The three icons dominate the middle in a clear horizontal lineup. Center a large warm-ivory bilingual title above them with exact Chinese text on one line “可能是原版特性拓展” (glyphs 可 能 是 原 版 特 性 拓 展), and below it the exact, smaller but readable English “Probably Vanilla Trait Expansion”. Optional small author signature “CYCBLOOM” centered at the bottom. Crisp pixel-art finish, generous margins, clean contrast and readable at Steam thumbnail size. Only these labels and the II/III badges. No workspace interface, no copied sprites, no old title, no extra text or watermarks.
