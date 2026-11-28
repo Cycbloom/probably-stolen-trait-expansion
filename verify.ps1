@@ -26,6 +26,8 @@ try {
     $mod = [Reflection.Assembly]::LoadFrom($dll)
     $static = [Reflection.BindingFlags]'Public, NonPublic, Static'
     $instance = [Reflection.BindingFlags]'Public, NonPublic, Instance'
+    $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',
+        [type[]]@([Reflection.MethodBase], [Reflection.Emit.ILGenerator]))
     $ranks = $mod.GetType('TraitRanks.Catalog').GetField('All', $static).GetValue($null)
     $rankType = $mod.GetType('TraitRanks.Rank')
     $originals = @{}
@@ -144,6 +146,24 @@ try {
 
     $mindType = $mod.GetType('TraitRanks.RankedMindReprogrammer')
     $pricePatch = $mindType.GetNestedType('GetCost', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
+    $resolveMindCost = $mindType.GetMethod('ResolveCost', $static)
+    $mindApply = [MindReprogrammerHelper].GetMethod('Apply')
+    $nativeApply = $readInstructions.Invoke($null, @($mindApply, $null))
+    $costReads = $mindType.GetNestedType('CostReads', [Reflection.BindingFlags]::NonPublic).GetMethod('Transpiler', $static)
+    $patchedApply = $costReads.Invoke($null, @($nativeApply, $mindApply))
+    $chargeField = $null
+    for ($i = 0; $i -lt $patchedApply.Count - 1; $i++) {
+        if ($patchedApply[$i].operand -eq $resolveMindCost -and $patchedApply[$i + 1].opcode -eq [Reflection.Emit.OpCodes]::Stfld) {
+            $chargeField = $patchedApply[$i + 1].operand
+            break
+        }
+    }
+    if ($null -eq $chargeField -or $chargeField.Name -ne 'cost') { throw 'Rank price is not passed to the native charge field' }
+    $machineField = $chargeField.DeclaringType.GetField('item', $instance)
+    $nativeChargeActions = @($patchedApply | Where-Object {
+        $_.opcode -eq [Reflection.Emit.OpCodes]::Ldftn -and $_.operand.DeclaringType -eq $chargeField.DeclaringType
+    } | ForEach-Object operand)
+    if ($nativeChargeActions.Count -ne 2) { throw 'Could not locate native deduction and cooldown actions' }
     $startRemoval = $mindType.GetMethod('Prefix', $static)
     $finishRemoval = $mindType.GetMethod('Finalizer', $static)
     $allowRemoval = $mod.GetType('TraitRanks.LockedAddictionRemoval').GetMethod('Prefix', $static)
@@ -217,19 +237,37 @@ try {
             }
             [void]$store.startingPerks.Remove($curable)
 
-            $state = [object[]]@($original, $null)
-            $startRemoval.Invoke($null, $state)
+            $machine = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
+            $machine.modifiedState = [TagSystem]::new()
+            $chargeTag = $machine.modifiedState.GetTag([MindReprogrammerHelper]::CHARGE_INT)
+            [void]$chargeTag.Enable().SetInt(2)
+            $state = [object[]]@($machine, $original, $null)
+            if ($startRemoval.Invoke($null, $state)) { throw "$id III could be removed with only two charges" }
+            $finishRemoval.Invoke($null, @($state[2]))
+
+            [void]$chargeTag.SetInt(4)
+            $state = [object[]]@($machine, $original, $null)
+            if (!$startRemoval.Invoke($null, $state)) { throw "$id III could not be removed with four charges" }
             try {
                 if (!$allowRemoval.Invoke($null, @($id))) {
                     throw "Mind Reprogrammer could not remove $id III"
                 }
-                $store.startingPerks.Clear()
-                $args = [object[]]@($original, [int]1)
-                $pricePatch.Invoke($null, $args)
-                if ($args[1] -ne 3) { throw "Lost the original charge cost after removing $id III" }
+                [StartingPerk]::RemovePerk($id)
+                [void]$store.startingPerks.Remove($marker)
+                # The native getter can still yield 1 after removal. Test the value written to the real debit callbacks.
+                $paidCost = $resolveMindCost.Invoke($null, @([int]1, $original))
+                $cooldownTag = $machine.modifiedState.GetTag([MindReprogrammerHelper]::COOLDOWN_DAYS_INT)
+                $closure = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($chargeField.DeclaringType)
+                $machineField.SetValue($closure, $machine)
+                $chargeField.SetValue($closure, $paidCost)
+                $nativeChargeActions[0].Invoke($closure, @($chargeTag))
+                $nativeChargeActions[1].Invoke($closure, @($cooldownTag))
+                if ($chargeTag.GetInt() -ne 1 -or $cooldownTag.GetInt() -ne 15 -or $store.startingPerks.Count -ne 0) {
+                    throw "Native removal for $id III did not spend 3 of 4 charges and set a 15-day cooldown"
+                }
             }
             finally {
-                $finishRemoval.Invoke($null, @($state[1]))
+                $finishRemoval.Invoke($null, @($state[2]))
             }
         }
     }
@@ -237,7 +275,7 @@ try {
         $registry.Clear()
         $storeField.SetValue($null, $previousStore)
     }
-    "PASS Mind Reprogrammer addiction charges and removal scope"
+    "PASS Native Mind Reprogrammer debits three charges and sets a 15-day cooldown for each addiction III"
     "PASS Synaprest eligibility and curable candidate filtering"
     "PASS Lottery representative adds Monday at II and Saturday at III"
 
@@ -455,11 +493,10 @@ try {
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
         'MindRankUpgrades' = @([MindReprogrammerHelper].GetMethod('RebuildList', $static))
+        'RankedMindReprogrammer+CostReads' = $null
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
         'SynaprestEligibility+CureRandom' = @([HealthData].GetMethod('RemoveOneRandomAddiction'))
     }
-    $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',
-        [type[]]@([Reflection.MethodBase], [Reflection.Emit.ILGenerator]))
     $showcaseCalls = @{
         GetDisplayCaseType = [ShowcaseHelper].GetMethod('GetDisplayCaseType')
         GetDisplayCaseCustomer = [ShowcaseHelper].GetMethod('GetDisplayCaseCustomer')
