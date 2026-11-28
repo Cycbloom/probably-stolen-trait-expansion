@@ -13,23 +13,21 @@ namespace TraitRanks
             internal readonly string PerkId;
             internal readonly int VisitDay;
             internal readonly string ItemId;
-            internal readonly string ChineseName;
-            internal readonly string EnglishName;
+            internal readonly string NameKey;
 
-            internal Supplier(string perkId, int visitDay, string itemId, string chineseName, string englishName)
+            internal Supplier(string perkId, int visitDay, string itemId, string nameKey)
             {
                 PerkId = perkId;
                 VisitDay = visitDay;
                 ItemId = itemId;
-                ChineseName = chineseName;
-                EnglishName = englishName;
+                NameKey = nameKey;
             }
 
             internal string ClientId { get { return Core.Id + ".supplier." + PerkId; } }
 
             internal StoreClient CreateClient(int stockCount)
             {
-                string name = Core.Chinese ? ChineseName : EnglishName;
+                string name = Loc.Get(NameKey);
                 var client = new StoreClient
                 {
                     identifier = ClientId,
@@ -40,7 +38,7 @@ namespace TraitRanks
                     isBargainAvailable = false
                 };
                 client.SetWholesale(15);
-                string line = Core.Chinese ? "这批货可以单买，也可以整批拿。" : "Buy what you need, or take the whole lot.";
+                string line = Loc.Get("supplier_line");
                 client.mainDialogue.SetText(name, line).SetEndAction(() => ShowStock(stockCount));
                 client.AddBasicDialog();
                 client.CompleteClientCreation(false);
@@ -62,9 +60,9 @@ namespace TraitRanks
 
         private static readonly Supplier[] Suppliers =
         {
-            new Supplier("nicotine_addiction", 2, CigarettePackId, "烟草商人", "Tobacco Seller"),
-            new Supplier("narcotic_addiction", 6, "pink_injector", "药品商人", "Medicine Seller"),
-            new Supplier("alcohol_addiction", 4, "nudka", "酒商", "Liquor Seller")
+            new Supplier("nicotine_addiction", 2, CigarettePackId, "supplier_tobacco"),
+            new Supplier("narcotic_addiction", 6, "pink_injector", "supplier_medicine"),
+            new Supplier("alcohol_addiction", 4, "nudka", "supplier_liquor")
         };
 
         [HarmonyPostfix]

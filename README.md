@@ -23,8 +23,12 @@
 
 心智重编程器显示已生效特性的等级。可以升级已拥有的舌灿莲花、凶神恶煞、熟练的拾荒客和谨慎的拾荒客，升级按两级之间的点数差消耗充能。移除按当前等级总点数的绝对值消耗充能，移除三级成瘾消耗 3 点充能。
 
+## 语言支持
+
+特性效果、升级说明、成瘾商人和心智重编程器的界面文本随游戏语言显示，共 11 种：简体中文、English、Español、Deutsch、Français、Italiano、日本語、한국어、Polski、Português (Brasil)、Русский。文本位于 `Localization/<语言代码>.csv`，每种 62 条词条；`src/Catalog.cs` 只保存词条 key，由 `src/Loc.cs` 在界面渲染时按当前语言取值。构建脚本会检查各语言的 key、顺序、占位符与编码是否一致。
+
 ## 构建与本地安装
 
-在 PowerShell 7 中运行 `./build.ps1 -Check -Install`。脚本对照本机游戏 DLL 编译，运行官方扫描器，检查天赋覆盖和补丁位置，再将 DLL 和清单复制到 `Mods/TraitRanks`。在游戏主菜单的「改装件」中启用「原版特性增强」，然后重启游戏。
+在 PowerShell 7 中运行 `./build.ps1 -Check -Install`。脚本对照本机游戏 DLL 编译，运行官方扫描器，检查天赋覆盖和补丁位置，再将 DLL、清单和 `Localization` 目录复制到 `Mods/TraitRanks`。在游戏主菜单的「改装件」中启用「原版特性增强」，然后重启游戏。
 
 二级效果和点数集中定义于 `src/Catalog.cs`。构建与检查使用 Steam 测试分支 100-Rev16，Steam build 26772488。模组使用游戏自带的起始天赋注册和 Harmony 加载机制。 [官方起始天赋接口](https://github.com/dragonpan2/probably-stolen-modding/blob/main/ModdingGuide.zh-CN.md#起始天赋)

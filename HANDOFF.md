@@ -1,5 +1,11 @@
 # 原版特性增强模组交接
 
+## v1.9.16 交接摘要
+
+- 新增 11 种语言的本地化：`Localization/<语言代码>.csv`，每种 62 条词条（39 项二级效果、10 项三级效果、13 条升级说明/商人与心智重编程器文案）。`src/Catalog.cs` 只保存词条 key，`src/Loc.cs` 通过 `ModHelper.GetLocalized("traitranks", key, args)` 按当前语言取值；本地化资源在 OnEnable 之后加载，所以描述 provider 保持延迟求值。
+- `build.ps1` 现在把 `Localization/*.csv` 复制到 `dist/Localization` 与 `Mods/TraitRanks/Localization`，并检查各语言的 key、顺序、占位符和 UTF-8 无 BOM；`BuildReceipt.ps1` 的哈希清单包含本地化 CSV。
+- 新增语言时保持 CRLF 行尾、无 BOM，key 与顺序必须与 `en.csv` 一致。本版已通过 `./build.ps1 -Check`（228 方法、39 项二级、10 项三级、11 语言 62 键）并安装到 `Mods/TraitRanks`。
+
 ## v1.9.15 交接摘要
 
 - 主模组 ID 为 `traitranks`。已在游戏 `1.0.0.16`、Steam build `26772488` 的程序集上构建和检查。现有天赋数和玩法以 `README.md`、`src/Catalog.cs` 为准。

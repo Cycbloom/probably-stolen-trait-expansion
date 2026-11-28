@@ -13,12 +13,11 @@ namespace TraitRanks
         internal static string UpgradeCost(int delta)
         {
             if (delta == 0)
-                return Core.Chinese ? "升级不额外消耗天赋点。" : "The upgrade costs no extra trait points.";
+                return Loc.Get("ui_upgrade_cost_free");
             int points = System.Math.Abs(delta);
-            if (Core.Chinese)
-                return (delta < 0 ? "升级额外获得 " : "升级额外消耗 ") + points + " 点天赋点。";
-            return (delta < 0 ? "Upgrade grants " : "Upgrade costs ") + points + " extra trait " +
-                (points == 1 ? "point." : "points.");
+            string key = (delta < 0 ? "ui_upgrade_cost_less_" : "ui_upgrade_cost_more_") +
+                (points == 1 ? "one" : "many");
+            return Loc.Get(key, points);
         }
     }
 

@@ -9,14 +9,6 @@ namespace TraitRanks
     {
         internal const string Id = "traitranks";
         internal static ModLog Log;
-        internal static bool Chinese
-        {
-            get
-            {
-                string code = LocHelper.GetCurrentLocaleCode();
-                return code != null && code.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-            }
-        }
 
         public void Init(ModManifest manifest)
         {

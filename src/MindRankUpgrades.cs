@@ -49,18 +49,18 @@ namespace TraitRanks
             if (!TryGetUpgrade(definition, out marker, out cost)) return;
 
             string level = Core.Active(definition.id) ? "III" : "II";
-            string text = (Core.Chinese ? "升级 " : "Upgrade ") + level + " (" + cost + ")";
+            string text = Loc.Get("ui_upgrade_label", level, cost);
             int cooldown = MindReprogrammerHelper.GetCooldown(item);
             int charge = MindReprogrammerHelper.GetCharge(item);
             string tooltip = marker.GetLocalizedDescription();
             if (cooldown > 0)
-                tooltip += Core.Chinese ? "\n冷却剩余 " + cooldown + " 天。" : "\nCooldown: " + cooldown + " days.";
+                tooltip += "\n" + Loc.Get(cooldown == 1 ? "ui_cooldown_day" : "ui_cooldown_days", cooldown);
             else if (charge < cost)
-                tooltip += Core.Chinese ? "\n充能不足。" : "\nNot enough charge.";
+                tooltip += "\n" + Loc.Get("ui_not_enough_charge");
 
             builder.AddButton(text, () => ApplyUpgrade(item, definition, marker)).WithTooltip(tooltip);
             if (builder.Last != null)
-                builder.Last.SetFixedWidth(Core.Chinese ? 104f : 132f).SetInteractable(cooldown <= 0 && charge >= cost);
+                builder.Last.SetFixedWidth(132f).SetInteractable(cooldown <= 0 && charge >= cost);
         }
 
         private static bool TryGetUpgrade(StartingPerk definition, out StartingPerk marker, out int cost)

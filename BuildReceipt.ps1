@@ -9,6 +9,10 @@ function Get-TraitRanksBuildHashes {
         ForEach-Object { Join-Path $Project $_ }
     $files += @(Get-ChildItem -LiteralPath (Join-Path $Project 'src') -Filter '*.cs' -File |
         Sort-Object Name | ForEach-Object FullName)
+    $files += @(Get-ChildItem -LiteralPath (Join-Path $Project 'Localization') -Filter '*.csv' -File -ErrorAction SilentlyContinue |
+        Sort-Object Name | ForEach-Object FullName)
+    $files += @(Get-ChildItem -LiteralPath (Join-Path $Project 'dist/Localization') -Filter '*.csv' -File -ErrorAction SilentlyContinue |
+        Sort-Object Name | ForEach-Object FullName)
     $files += @($TraitRanksReferences + 'DseCecil') |
         ForEach-Object { Join-Path $managed "$_.dll" }
 
