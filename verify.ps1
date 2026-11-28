@@ -33,11 +33,11 @@ try {
         $originals.Add($perk.id, $perk.cost)
     }
     $thirdIds = New-Object System.Collections.Generic.List[string]
-    $expectedTotals = @{ alert = 3; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
+    $expectedTotals = @{ alert = 3; bad_lease = -2; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
     $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
     $expectedThirdTotals = @{
         nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
-        saving = 3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3; hoarder = 0
+        saving = 3; bad_lease = -3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3; hoarder = 0
     }
     foreach ($rank in $ranks) {
         $id = $rankType.GetField('Id', $instance).GetValue($rank)
@@ -68,7 +68,7 @@ try {
         $originals.Remove($id)
     }
     $singleRank = @('maimed', 'banned_commissary', 'illiterate',
-        'short_sleeper', 'minimalist', 'ascetic', 'tapehead', 'makeshift_reactor')
+        'short_sleeper', 'minimalist', 'ascetic', 'tapehead', 'makeshift_reactor', 'degenerative_osteoarthritis')
     $missing = @($singleRank | Where-Object { !$originals.ContainsKey($_) })
     if ($originals.Count -ne $singleRank.Count -or $missing.Count -ne 0) {
         throw "Unexpected single-rank perks. Found: $($originals.Keys -join ', ')"
@@ -82,6 +82,18 @@ try {
         throw "Unexpected level-3 coverage. Found: $($thirdIds -join ', ')"
     }
     "PASS Level-3 coverage ($($thirdIds.Count) perks: $($thirdIds -join ', '))"
+
+    $arthritis = [StartingPerk]::new()
+    $arthritis.id = 'degenerative_osteoarthritis'
+    $retiredArthritis = [StartingPerk]::new()
+    $retiredArthritis.id = 'traitranks.degenerative_osteoarthritis_2'
+    $oldPerks = [System.Collections.Generic.List[StartingPerk]]::new()
+    $oldPerks.Add($arthritis)
+    $oldPerks.Add($retiredArthritis)
+    $forDisplay = $mod.GetType('TraitRanks.RankedStatusDisplay').GetMethod('ForDisplay', $static)
+    $shown = $forDisplay.Invoke($null, @(,$oldPerks))
+    if ($shown.Count -ne 1 -or $shown[0] -ne $arthritis) { throw 'Retired arthritis rank still appears in the status page' }
+    "PASS Old osteoarthritis upgrades display as the vanilla trait"
 
     $hasThird = $rankType.GetProperty('HasThird', $instance)
     $getNext = $mod.GetType('TraitRanks.PerkBadge').GetMethod('GetNextRank', $static)
@@ -234,7 +246,7 @@ try {
         $store.startingPerks.Clear()
         foreach ($rank in $ranks) {
             $id = $rankType.GetField('Id', $instance).GetValue($rank)
-            if ($id -notin @('proficient_scavenger', 'secret_admirer', 'prime_real_estate')) { continue }
+            if ($id -notin @('proficient_scavenger', 'secret_admirer', 'prime_real_estate', 'bad_lease')) { continue }
             $registry.Add($id, $rank)
             $base = [StartingPerk]::new()
             $base.id = $id
@@ -243,6 +255,7 @@ try {
         $scavengerMarker = [StartingPerk]::new()
         $admirerMarker = [StartingPerk]::new()
         $primeMarker = [StartingPerk]::new()
+        $leaseMarker = [StartingPerk]::new()
         $store.startingPerks.Add($scavengerMarker)
         $store.startingPerks.Add($admirerMarker)
         $store.startingPerks.Add($primeMarker)
@@ -267,6 +280,16 @@ try {
             if ($store.rentValue -ne @(75, 175, 300)[$level - 1]) {
                 throw "Unexpected initial rent surcharge at Prime Real Estate level $level"
             }
+            [void]$store.startingPerks.Remove($primeMarker)
+            $leaseMarker.id = "traitranks.bad_lease_$level"
+            $store.startingPerks.Add($leaseMarker)
+            $store.rentValue = 40
+            $startingBonuses.Invoke($null, @())
+            if ($store.rentValue -ne @(40, 80, 120)[$level - 1]) {
+                throw "Unexpected initial rent surcharge at Bad Lease level $level"
+            }
+            [void]$store.startingPerks.Remove($leaseMarker)
+            $store.startingPerks.Add($primeMarker)
             if ($scavengerBonus.Invoke($null, @(2, 'proficient_scavenger', 3)) -ne ($level + 1)) {
                 throw "Unexpected extra searches at level $level"
             }
@@ -290,6 +313,7 @@ try {
     }
     "PASS Scavenger searches and Secret Admirer guarantee by rank"
     "PASS Prime Real Estate regular traffic, showcase category slots and starting rent by rank"
+    "PASS Bad Lease starting rent by rank"
 
     $hoarderDebris = $mod.GetType('TraitRanks.HoarderDebris')
     $progressLimit = $hoarderDebris.GetMethod('ProgressLimit', $static)

@@ -27,8 +27,7 @@ namespace TraitRanks
         {
             { ModReflect.Target(typeof(ScavHelper), "GetMaxScavAttempts"), new[]
                 { new Change(2, 3, "proficient_scavenger", null),
-                  new Change(2, 1, null, "careful_scavenger"),
-                  new Change(7, 5, "degenerative_osteoarthritis") } },
+                  new Change(2, 1, null, "careful_scavenger") } },
             { ModReflect.Target(typeof(StartingPerkContent), "ConsumeUpgradeMaterial"), new[]
                 { new Change(20, 30, "tinkerer") } },
             { ModReflect.Target(typeof(StartingPerkContent), "HandleWelfareProgram"), new[]

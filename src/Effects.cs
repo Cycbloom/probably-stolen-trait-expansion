@@ -14,7 +14,7 @@ namespace TraitRanks
         {
             PlayerStore store = PlayerStore.Instance;
             if (Core.Active("saving")) store.playerCash += Core.Active3("saving") ? 200 : 100;
-            if (Core.Active("bad_lease")) store.rentValue += 40;
+            if (Core.Active("bad_lease")) store.rentValue += Core.Active3("bad_lease") ? 80 : 40;
             if (Core.Active("prime_real_estate")) store.rentValue += Core.Active3("prime_real_estate") ? 225 : 100;
             if (Core.Active("convict")) StoreReputation.ModReputationRaw("FACTION_SECURITY", -15);
             if (Core.Active("model_citizen")) StoreReputation.ModReputationRaw("FACTION_SECURITY", 5);
