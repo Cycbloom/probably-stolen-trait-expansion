@@ -16,20 +16,20 @@ Here are some examples. Point values show the total cost or points granted for e
 
 [h2]Positive trait examples[/h2]
 [list]
-[*][b]Vigilant II[/b] (I costs 2 points, II costs 3) · Keep overnight burglary protection. Start with a Security Alarm fitted with a Transmitter Module and a half-charged battery. The module earns Reputation with its selected faction while the alarm is active.
-[*][b]Handy II[/b] (I costs 1 point, II costs 2) · Start with a toolbox with six unlocked slots and six tools, including a Flashlight and a Scav Scanner.
-[*][b]Proficient Scavenger III[/b] (I costs 1 point, II costs 2, III costs 3) · Get four extra searches on each Dumping Grounds trip.
-[*][b]Secret Admirer II / III[/b] (I costs 1 point, II costs 2, III costs 3) · Rank II multiplies the original gift chance by 1.5 each time you open, up to 100%. Rank III keeps that bonus and guarantees a gift on your next opening after four consecutive openings without one.
+[*][b]Vigilant II[/b] (Costs 3 points) · Keep overnight burglary protection. Start with a Security Alarm fitted with a Transmitter Module and a half-charged battery. The module earns Reputation with its selected faction while the alarm is active.
+[*][b]Handy II[/b] (Costs 2 points) · Start with a toolbox with six unlocked slots and six tools, including a Flashlight and a Scav Scanner.
+[*][b]Proficient Scavenger III[/b] (Costs 3 points) · Get four extra searches on each Dumping Grounds trip.
+[*][b]Secret Admirer II / III[/b] (II costs 2 points, III costs 3 points) · Rank II multiplies the original gift chance by 1.5 each time you open, up to 100%. Rank III keeps that bonus and guarantees a gift on your next opening after four consecutive openings without one.
 [*][b]Prime Real Estate III[/b] (0 points at all three ranks) · Add two daily regular customer slots within the vanilla cap of six. The display can attract a buyer for one more distinct product category. Initial rent costs 300 extra Credits.
 [/list]
 
 [h2]Negative trait examples[/h2]
 [list]
-[*][b]Bad Lease III[/b] (I grants 1 point, II grants 2, III grants 3) · Initial rent costs 120 extra Credits.
-[*][b]Public Enemy II[/b] (I grants 2 points, II grants 4) · Start with 25 less Reputation with every faction.
-[*][b]Awful Negotiator II[/b] (I grants 3 points, II grants 5) · You cannot haggle, and an 8% penalty applies to your trades.
-[*][b]Nicotine Addiction II / III[/b] (I grants 1 point, II grants 2, III grants 3) · At rank II, withdrawal imposes a 10% trade penalty, the addiction does not clear with time, and a dedicated tobacco seller visits weekly. Rank III adds one pack of genuine, inspectable cigarettes at the start. A Synaprest Injector cannot cure rank III addiction. A Mind Reprogrammer can still remove it.
-[*][b]Sentinel Collapse Disorder II[/b] (I grants 3 points, II grants 5) · Start with 19 points of damage. At 20 you die. You start with two genuine Immunivax Injectors and still need regular injections.
+[*][b]Bad Lease III[/b] (Grants 3 points) · Initial rent costs 120 extra Credits.
+[*][b]Public Enemy II[/b] (Grants 4 points) · Start with 25 less Reputation with every faction.
+[*][b]Awful Negotiator II[/b] (Grants 5 points) · You cannot haggle, and an 8% penalty applies to your trades.
+[*][b]Nicotine Addiction II / III[/b] (II grants 2 points, III grants 3 points) · At rank II, withdrawal imposes a 10% trade penalty, the addiction does not clear with time, and a dedicated tobacco seller visits weekly. Rank III adds one pack of genuine, inspectable cigarettes at the start. A Synaprest Injector cannot cure rank III addiction. A Mind Reprogrammer can still remove it.
+[*][b]Sentinel Collapse Disorder II[/b] (Grants 5 points) · Start with 19 points of damage. At 20 you die. You start with two genuine Immunivax Injectors and still need regular injections.
 [/list]
 
 [h2]Saves and compatibility[/h2]
