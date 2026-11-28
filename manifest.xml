@@ -3,7 +3,7 @@
   <ID>traitranks</ID>
   <Name>原版特性增强</Name>
   <Author>Cycbloom</Author>
-  <ModVersion>1.9.9</ModVersion>
+  <ModVersion>1.9.10</ModVersion>
   <Description>为 40 项原版开局特性增加二级，其中 8 项还能升到三级。选中特性后，点击「可用特性」里的原格升级。</Description>
   <GameVersions><Version>1.0.0.16</Version></GameVersions>
   <Prerequisites />

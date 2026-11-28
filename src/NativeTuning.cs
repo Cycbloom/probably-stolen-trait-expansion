@@ -181,4 +181,16 @@ namespace TraitRanks
             return Core.Active("side_street") ? count - 1 : count;
         }
     }
+
+    [HarmonyPatch(typeof(PlayerStore), "GetShowcaseTypeVisitorCount")]
+    internal static class PrimeRealEstateShowcase
+    {
+        [HarmonyPostfix]
+        private static void Postfix(ref int __result)
+        {
+            // Vanilla fills these slots with distinct, stocked categories in both the forecast and the visitor roll.
+            if (Core.Active("prime_real_estate"))
+                __result++;
+        }
+    }
 }

@@ -46,13 +46,13 @@ namespace TraitRanks
                 Give("aquascan");
             }
             if (Core.Active(Catalog.AlertId))
-                GiveAlarmWithTransmitter();
+                GiveStartingAlarm();
             if (Core.Active("vending"))
                 UpgradeStartingVendingMachine();
             AddictionSuppliers.GiveStartingItems();
         }
 
-        private static void GiveAlarmWithTransmitter()
+        private static void GiveStartingAlarm()
         {
             GameItem alarm = ModHelper.SpawnItem("security_alarm");
             if (alarm == null) return;
@@ -60,6 +60,16 @@ namespace TraitRanks
             GameItem transmitter = ModHelper.SpawnItem("alarm_module_transmitter");
             if (transmitter != null && GraphUtils.TryAcceptAll(MachineHelper.GetModuleInv(alarm), transmitter, -1) > 0)
                 Give(transmitter);
+
+            GameItem battery = ModHelper.SpawnItem("energy_credit");
+            if (battery != null)
+            {
+                int capacity = battery.ReadTagInt(PowerHelper.POWER_SOURCE_ITEM_MAX_ENERGY);
+                PowerHelper.SetPowerSourceAt(battery, capacity / 2);
+                GameSlotInventory batterySlot = MachineHelper.GetBatterySlot(alarm);
+                if (batterySlot == null || GraphUtils.TryAcceptAll(batterySlot, battery, -1) > 0)
+                    Give(battery);
+            }
             Give(alarm);
         }
 

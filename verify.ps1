@@ -33,7 +33,7 @@ try {
         $originals.Add($perk.id, $perk.cost)
     }
     $thirdIds = New-Object System.Collections.Generic.List[string]
-    $expectedTotals = @{ alert = 4; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
+    $expectedTotals = @{ alert = 3; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
     $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
     $expectedThirdTotals = @{
         nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
@@ -226,10 +226,7 @@ try {
     $admirerChance = $mod.GetType('TraitRanks.AdmirerGiftChance').GetMethod('Postfix', $static)
     $scavengerBonus = $mod.GetType('TraitRanks.NativeTuning').GetMethod('ChooseInt', $static)
     $customerCount = $mod.GetType('TraitRanks.CustomerTraffic').GetMethod('ApplyRankAdjustments', $static)
-    $showcaseBuyer = $mod.GetType('TraitRanks.PrimeRealEstateShowcase').GetMethod('SelectBonusStockType', $static)
-    $emptyDisplay = [System.Collections.Generic.List[string]]::new()
-    $stockedDisplay = [System.Collections.Generic.List[string]]::new()
-    $stockedDisplay.Add('FOOD')
+    $showcaseSlots = $mod.GetType('TraitRanks.PrimeRealEstateShowcase').GetMethod('Postfix', $static)
     $startingBonuses = $mod.GetType('TraitRanks.StartingBonuses').GetMethod('Postfix', $static)
     $store.storeClientManager = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([StoreClientManager])
     $storeField.SetValue($null, $store)
@@ -258,10 +255,12 @@ try {
                 $customerCount.Invoke($null, @(5)) -ne @(5, 5, 6)[$level - 1]) {
                 throw "Unexpected regular customer count at Prime Real Estate level $level"
             }
-            $expectedBuyer = if ($level -ge 2) { 'FOOD' } else { $null }
-            if ($null -ne $showcaseBuyer.Invoke($null, @(,$emptyDisplay)) -or
-                $showcaseBuyer.Invoke($null, @(,$stockedDisplay)) -ne $expectedBuyer) {
-                throw "Unexpected showcase buyer at Prime Real Estate level $level"
+            foreach ($nativeSlots in @(1, 4)) {
+                $args = [object[]]@($nativeSlots)
+                $showcaseSlots.Invoke($null, $args)
+                if ($args[0] -ne ($nativeSlots + [int]($level -ge 2))) {
+                    throw "Unexpected showcase category limit at Prime Real Estate level $level"
+                }
             }
             $store.rentValue = 75
             $startingBonuses.Invoke($null, @())
@@ -290,7 +289,7 @@ try {
         $storeField.SetValue($null, $previousStore)
     }
     "PASS Scavenger searches and Secret Admirer guarantee by rank"
-    "PASS Prime Real Estate regular traffic, stocked showcase buyer and starting rent by rank"
+    "PASS Prime Real Estate regular traffic, showcase category slots and starting rent by rank"
 
     $hoarderDebris = $mod.GetType('TraitRanks.HoarderDebris')
     $progressLimit = $hoarderDebris.GetMethod('ProgressLimit', $static)
@@ -356,12 +355,24 @@ try {
         'HoarderDebris' = $null
         'RankedStatusDisplay' = $null
         'CustomerTraffic' = @([StoreClientManager].GetMethod('GetNormalCustomerCount'))
-        'PrimeRealEstateShowcase+Forecast' = @([ClienteleUIManager].GetMethod('RefreshUI', $instance))
         'HandyToolbox' = @([StartingPerkContent].GetMethod('AddHandyToolbox', $static))
         'SynaprestEligibility+CureRandom' = @([HealthData].GetMethod('RemoveOneRandomAddiction'))
     }
     $readInstructions = [HarmonyLib.PatchProcessor].GetMethod('GetOriginalInstructions',
         [type[]]@([Reflection.MethodBase], [Reflection.Emit.ILGenerator]))
+    $showcaseCalls = @{
+        GetDisplayCaseType = [ShowcaseHelper].GetMethod('GetDisplayCaseType')
+        GetDisplayCaseCustomer = [ShowcaseHelper].GetMethod('GetDisplayCaseCustomer')
+        RefreshUI = [ClienteleUIManager].GetMethod('RefreshUI', $instance)
+    }
+    foreach ($route in $showcaseCalls.GetEnumerator()) {
+        $called = if ($route.Key -eq 'GetDisplayCaseType') { 'GetShowcaseTypeVisitorCount' } else { 'GetDisplayCaseType' }
+        $instructions = $readInstructions.Invoke($null, @($route.Value, $null))
+        if (@($instructions | Where-Object { $_.operand -is [Reflection.MethodInfo] -and $_.operand.Name -eq $called }).Count -ne 1) {
+            throw "Native showcase route $($route.Key) does not use $called"
+        }
+    }
+    "PASS Showcase forecast and customer scheduling share native category selection"
     foreach ($case in $cases.GetEnumerator()) {
         $type = $mod.GetType('TraitRanks.' + $case.Key)
         $targets = $case.Value

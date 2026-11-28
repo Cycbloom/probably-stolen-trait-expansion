@@ -66,7 +66,7 @@ namespace TraitRanks
         };
         internal static readonly Rank[] All =
         {
-            new Rank(AlertId, 2, "夜间不会遭遇盗窃。开局自带 1 台警报器，已装好 1 个传输模组。警报器启用后，模组可提高所选派系的声望。", "Your store cannot be burglarized at night. Start with a Security Alarm with one Transmitter Module installed. While the alarm is active, the module earns Reputation with its selected faction."),
+            new Rank(AlertId, 1, "夜间不会遭遇盗窃。开局自带 1 台警报器，内装 1 个传输模组和 1 枚半电电池。警报器启用后，模组可提高所选派系的声望。", "Your store cannot be burglarized at night. Start with a Security Alarm fitted with one Transmitter Module and one half-charged battery. While the alarm is active, the module earns Reputation with its selected faction."),
             new Rank("saving", 1, "开局时额外获得 250 信用点。", "Begin the run with 250 extra Credits.",
                 1, "开局时额外获得 350 信用点。", "Begin the run with 350 extra Credits.", replaceSecondAtThird: true),
             new Rank("bad_lease", -1, "初始房租增加 80 信用点。", "Your initial rent costs 80 extra Credits."),
@@ -104,8 +104,8 @@ namespace TraitRanks
             new Rank("awful_negotiator", -2, "你无法与顾客议价，并且始终受到 8% 的交易惩罚。", "You cannot haggle with customers and have a permanent 8% trade penalty."),
             new Rank("hoarder", 0, "开局时物品栏底部堆着三堆杂物。开局的休息堆和服务堆各需推进 15 次才能清空。开局的工具堆需要分别使用撬棍、剪线钳、等离子切割机和螺丝刀。", "Three piles of debris occupy the bottom of your inventory at the start. The starting rest and service piles each take 15 steps to clear. The starting tool pile needs a crowbar, wire cutter, plasma cutter, and screwdriver.",
                 0, "开局时物品栏底部堆着三堆杂物。开局的休息堆和服务堆各需推进 20 次才能清空。开局的工具堆需要分别使用撬棍、剪线钳、等离子切割机、螺丝刀和手电筒。", "Three piles of debris occupy the bottom of your inventory at the start. The starting rest and service piles each take 20 steps to clear. The starting tool pile needs a crowbar, wire cutter, plasma cutter, screwdriver, and flashlight.", replaceSecondAtThird: true),
-            new Rank("prime_real_estate", 0, "每天多 1 个普通顾客名额，普通顾客总数最多 6 名。展示商品可额外吸引 1 名买家。初始房租增加 175 信用点。", "Add one daily regular customer slot, up to a total of six. Displayed goods can attract one extra buyer. Initial rent costs 175 extra Credits.",
-                0, "每天多 2 个普通顾客名额，普通顾客总数最多 6 名。展示商品可额外吸引 1 名买家。初始房租增加 300 信用点。", "Add two daily regular customer slots, up to a total of six. Displayed goods can attract one extra buyer. Initial rent costs 300 extra Credits.", replaceSecondAtThird: true),
+            new Rank("prime_real_estate", 0, "每天多 1 个普通顾客名额，普通顾客总数最多 6 名。橱窗可多通过 1 个不同的商品类别吸引买家。初始房租增加 175 信用点。", "Add one daily regular customer slot, up to a total of six. The display can attract a buyer for one additional product category. Initial rent costs 175 extra Credits.",
+                0, "每天多 2 个普通顾客名额，普通顾客总数最多 6 名。橱窗可多通过 1 个不同的商品类别吸引买家。初始房租增加 300 信用点。", "Add two daily regular customer slots, up to a total of six. The display can attract a buyer for one additional product category. Initial rent costs 300 extra Credits.", replaceSecondAtThird: true),
             new Rank(WorkingPipesId, 2, "开局时水管已接通，可从水龙头取用不限量的锈水。另获得 1 盏紫外线灯和 1 台水质扫描仪。", "Your water lines are connected from day one, with an unlimited supply of Rustwater. Begin with one UV Lamp and one AquaScan."),
             new Rank("vending", 2, "开局时，店门口已装好一台自动贩卖机，能在夜间自动卖货。容量和吸引力均已升满，附带 1 枚满电电池。", "Begin with an overnight Vending Machine installed outside the Store. Its capacity and attractiveness are fully upgraded, and it comes with a fully charged energy cell."),
             new Rank("revolution_sympathizer", 1, "开局时革命军声望增加 30 点。第 8 天过后，满足市场委托条件时，每周四额外从革命军的原版委托中抽取一条。已有同一委托时不会重复发布。", "Begin with 30 extra Revolution Reputation. After day 8, once you qualify for Marketplace Requests, one extra request is drawn from the Revolution's regular pool each Thursday. An active request will not be posted twice."),
