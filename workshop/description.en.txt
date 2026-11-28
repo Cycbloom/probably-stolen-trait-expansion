@@ -2,7 +2,7 @@
 
 Upgrade the vanilla traits you already pick for a new piece of equipment, more scavenging searches, or extra customers. You can also take a tougher drawback to earn more trait points.
 
-The mod adds rank II to 39 vanilla starting traits, and nine of them can reach rank III.
+The mod adds rank II to 39 vanilla starting traits, and ten of them can reach rank III.
 
 [h2]How to upgrade[/h2]
 [list]
@@ -19,6 +19,7 @@ The mod adds rank II to 39 vanilla starting traits, and nine of them can reach r
 [*][b]Proficient Scavenger III[/b] · Get four extra searches on each Dumping Grounds trip. [b]Secret Admirer III[/b] guarantees a gift on the opening after four consecutive openings without one.
 [*][b]Hoarder III[/b] · Your starting rest and service piles each take 20 steps to clear, and the starting tool pile needs five tools. Piles created later follow their own rules.
 [*][b]Nicotine, narcotic, and alcohol addictions[/b] · Ranks II and III add a weekly specialist merchant. Rank III adds one matching item at the start and can still be removed with a Mind Reprogrammer.
+[*][b]Gambling Addiction III[/b] · Start with two lottery tickets. The lottery representative visits three times a week, and a Mind Reprogrammer can still remove the trait.
 [/list]
 
 [h2]Saves and compatibility[/h2]

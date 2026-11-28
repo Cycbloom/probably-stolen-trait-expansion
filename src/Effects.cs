@@ -49,6 +49,11 @@ namespace TraitRanks
                 GiveStartingAlarm();
             if (Core.Active("vending"))
                 UpgradeStartingVendingMachine();
+            if (Core.Active3(StartingPerkList.GAMBLING_ADDICTION))
+            {
+                Give("lottery_ticket");
+                Give("lottery_ticket");
+            }
             AddictionSuppliers.GiveStartingItems();
         }
 
@@ -279,7 +284,13 @@ namespace TraitRanks
 
         internal static bool IsLocked(string id)
         {
-            return (id == "nicotine_addiction" || id == "alcohol_addiction" || id == "narcotic_addiction") && Core.Active3(id);
+            return HasRankedCure(id) && Core.Active3(id);
+        }
+
+        internal static bool HasRankedCure(string id)
+        {
+            return id == "nicotine_addiction" || id == "alcohol_addiction" || id == "narcotic_addiction" ||
+                id == StartingPerkList.GAMBLING_ADDICTION;
         }
     }
 
@@ -368,13 +379,18 @@ namespace TraitRanks
         [HarmonyPostfix]
         private static void Postfix(StoreClientManager __instance)
         {
-            if (!Core.Active("gambling_addiction"))
+            if (!IsExtraVisitDay(StoreStation.GetDayCounter()) || !LotteryHelper.IsLotteryUnlocked())
                 return;
-            if (!LotteryHelper.IsLotteryUnlocked())
-                return;
-            if (StoreStation.GetDayCounter() % 7 != 1)
-                return;
-            __instance.AddClient(StoreClientList.CreateLotteryRep());
+            if (!__instance.clientStack.Exists(client => client.identifier == "lotteryRep"))
+                __instance.AddClient(StoreClientList.CreateLotteryRep());
+        }
+
+        private static bool IsExtraVisitDay(int day)
+        {
+            int weekday = day % 7;
+            // Thursday is already scheduled by the game for every rank.
+            return (weekday == 1 && Core.Active(StartingPerkList.GAMBLING_ADDICTION)) ||
+                (weekday == 6 && Core.Active3(StartingPerkList.GAMBLING_ADDICTION));
         }
     }
 

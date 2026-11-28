@@ -45,7 +45,7 @@ namespace TraitRanks
         private static int RankedRemovalCost(string id)
         {
             Rank rank;
-            if (id != "nicotine_addiction" && id != "narcotic_addiction" && id != "alcohol_addiction")
+            if (!LockedAddictionRemoval.HasRankedCure(id))
                 return 0;
             if (!Catalog.ByBase.TryGetValue(id, out rank))
                 return 0;

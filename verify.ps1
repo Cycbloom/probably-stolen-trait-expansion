@@ -34,9 +34,9 @@ try {
     }
     $thirdIds = New-Object System.Collections.Generic.List[string]
     $expectedTotals = @{ alert = 3; bad_lease = -2; colorful_character = 2; vending = 4; working_pipes = 4; prime_real_estate = 0 }
-    $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction')
+    $addictionIds = @('nicotine_addiction', 'narcotic_addiction', 'alcohol_addiction', 'gambling_addiction')
     $expectedThirdTotals = @{
-        nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3
+        nicotine_addiction = -3; narcotic_addiction = -3; alcohol_addiction = -3; gambling_addiction = -3
         saving = 3; bad_lease = -3; prime_real_estate = 0; proficient_scavenger = 3; secret_admirer = 3; hoarder = 0
     }
     foreach ($rank in $ranks) {
@@ -150,6 +150,7 @@ try {
     $synaprest = $mod.GetType('TraitRanks.SynaprestEligibility')
     $canUseSynaprest = $synaprest.GetMethod('Postfix', $static)
     $filterSynaprest = $synaprest.GetMethod('FilterCurable', $static)
+    $lotteryVisits = $mod.GetType('TraitRanks.ExtraLotteryRep').GetMethod('IsExtraVisitDay', $static)
     $registry = $mod.GetType('TraitRanks.Catalog').GetField('ByBase', $static).GetValue($null)
     $storeField = [PlayerStore].GetField('instance', $static)
     $previousStore = $storeField.GetValue($null)
@@ -171,6 +172,17 @@ try {
             $marker.id = "traitranks.$($id)_2"
             $store.startingPerks.Add($original)
             $store.startingPerks.Add($marker)
+            if ($id -eq 'gambling_addiction') {
+                foreach ($level in @(1, 2, 3)) {
+                    $marker.id = "traitranks.gambling_addiction_$level"
+                    $extraDays = @(for ($day = 7; $day -le 13; $day++) {
+                        if ($lotteryVisits.Invoke($null, @($day))) { $day }
+                    })
+                    $expected = if ($level -eq 3) { @(8, 13) } elseif ($level -eq 2) { @(8) } else { @() }
+                    if (($extraDays -join ',') -ne ($expected -join ',')) { throw "Unexpected lottery visits at rank $level" }
+                }
+                $marker.id = 'traitranks.gambling_addiction_2'
+            }
             $args = [object[]]@([HealthData]::CanUseSynaprest())
             $canUseSynaprest.Invoke($null, $args)
             if (!$args[0]) { throw "Synaprest could not cure $id II" }
@@ -188,16 +200,16 @@ try {
             $canUseSynaprest.Invoke($null, $args)
             if ($args[0]) { throw "Synaprest was available with only $id III" }
 
-            $gambling = [StartingPerk]::new()
-            $gambling.id = 'gambling_addiction'
-            $store.startingPerks.Add($gambling)
+            $curable = [StartingPerk]::new()
+            $curable.id = if ($id -eq 'gambling_addiction') { 'nicotine_addiction' } else { 'gambling_addiction' }
+            $store.startingPerks.Add($curable)
             $args = [object[]]@([HealthData]::CanUseSynaprest())
             $canUseSynaprest.Invoke($null, $args)
             $candidates = $filterSynaprest.Invoke($null, @(,$store.healthData.GetAddictions()))
-            if (!$args[0] -or $candidates.Count -ne 1 -or $candidates[0] -ne $gambling.id) {
+            if (!$args[0] -or $candidates.Count -ne 1 -or $candidates[0] -ne $curable.id) {
                 throw "Synaprest did not restrict mixed addictions to curable candidates with $id III"
             }
-            [void]$store.startingPerks.Remove($gambling)
+            [void]$store.startingPerks.Remove($curable)
 
             $state = [object[]]@($original, $null)
             $startRemoval.Invoke($null, $state)
@@ -221,6 +233,7 @@ try {
     }
     "PASS Mind Reprogrammer addiction charges and removal scope"
     "PASS Synaprest eligibility and curable candidate filtering"
+    "PASS Lottery representative adds Monday at II and Saturday at III"
 
     $guardActivation = $synaprest.GetNestedType('GuardActivation', [Reflection.BindingFlags]::NonPublic).GetMethod('Postfix', $static)
     $injector = [System.Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject([GameItemElement])
