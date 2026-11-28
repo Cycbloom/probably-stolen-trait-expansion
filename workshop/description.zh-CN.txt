@@ -40,4 +40,6 @@
 
 模组翻译有 AI 协助。发现错译、用词不自然或文字错误，欢迎在工坊留言指出。
 
+[url=https://github.com/Cycbloom/probably-stolen-trait-expansion]GitHub 源码与版本下载[/url]
+
 作者 · Cycbloom

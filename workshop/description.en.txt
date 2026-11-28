@@ -40,4 +40,6 @@ The mod has no required dependencies. Starting cash, gear, and debris are grante
 
 The mod translations were prepared with AI assistance. If you spot a mistranslation, awkward phrasing, or a typo, please point it out in the Workshop comments.
 
+[url=https://github.com/Cycbloom/probably-stolen-trait-expansion]Source code and releases on GitHub[/url]
+
 By Cycbloom
