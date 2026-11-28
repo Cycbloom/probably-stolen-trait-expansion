@@ -31,4 +31,4 @@
 
 在 PowerShell 7 中运行 `./build.ps1 -Check -Install`。脚本对照本机游戏 DLL 编译，运行官方扫描器，检查天赋覆盖和补丁位置，再将 DLL、清单和 `Localization` 目录复制到 `Mods/TraitRanks`。在游戏主菜单的「改装件」中启用「原版特性增强」，然后重启游戏。
 
-二级效果和点数集中定义于 `src/Catalog.cs`。构建与检查使用 Steam 测试分支 100-Rev16，Steam build 26772488。模组使用游戏自带的起始天赋注册和 Harmony 加载机制。 [官方起始天赋接口](https://github.com/dragonpan2/probably-stolen-modding/blob/main/ModdingGuide.zh-CN.md#起始天赋)
+二级效果和点数集中定义于 `src/Catalog.cs`。构建与检查使用 Steam 公开版 1.0.0.x（build 26525552）；早期版本曾在测试分支 100-Rev16（build 26772488）上验证。模组使用游戏自带的起始天赋注册和 Harmony 加载机制。 [官方起始天赋接口](https://github.com/dragonpan2/probably-stolen-modding/blob/main/ModdingGuide.zh-CN.md#起始天赋)

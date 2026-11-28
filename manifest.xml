@@ -5,7 +5,11 @@
   <Author>Cycbloom</Author>
   <ModVersion>1.9.16</ModVersion>
   <Description>为 39 项原版开局特性增加二级，其中 10 项还能升到三级。选中特性后，点击「可用特性」里的原格升级。支持 11 种语言。</Description>
-  <GameVersions><Version>1.0.0.16</Version></GameVersions>
+  <GameVersions>
+    <!-- 保留历史标记 0.46D，并声明覆盖 1.0.0.x 修订版的 1.0.0。 -->
+    <Version>0.46D</Version>
+    <Version>1.0.0</Version>
+  </GameVersions>
   <Prerequisites />
   <Assemblies><Assembly>TraitRanks.dll</Assembly></Assemblies>
   <Capabilities />
