@@ -36,15 +36,31 @@ $release = Join-Path $PSScriptRoot 'release'
 $staged = Join-Path $release 'TraitRanks'
 New-Item -ItemType Directory -Force -Path $staged | Out-Null
 $content = @('manifest.xml', 'TraitRanks.dll')
-if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object { $_.PSIsContainer -or $_.Name -notin $content }).Count) {
+$allowedDirs = @('Localization')
+if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object {
+        ($_.PSIsContainer -and $_.Name -notin $allowedDirs) -or
+        (!$_.PSIsContainer -and $_.Name -notin $content) }).Count) {
     throw 'The workshop content directory contains unexpected files.'
 }
 foreach ($file in $content) {
     Copy-Item -LiteralPath (Join-Path $dist $file) -Destination $staged -Force
 }
+$localization = @(Get-ChildItem -LiteralPath (Join-Path $dist 'Localization') -Filter '*.csv' -File | Sort-Object Name)
+if ($localization.Count -eq 0) { throw 'The checked build has no localization CSV files.' }
+$stagedLocalization = Join-Path $staged 'Localization'
+New-Item -ItemType Directory -Force -Path $stagedLocalization | Out-Null
+Get-ChildItem -LiteralPath $stagedLocalization -File |
+    Where-Object { $_.Name -notin @($localization | ForEach-Object Name) } |
+    Remove-Item -Force
+foreach ($file in $localization) {
+    Copy-Item -LiteralPath $file.FullName -Destination $stagedLocalization -Force
+}
 $archive = Join-Path $release "TraitRanks-$version.zip"
 Compress-Archive -LiteralPath $staged -DestinationPath $archive -Force
-Get-FileHash -LiteralPath @((Join-Path $staged 'manifest.xml'), (Join-Path $staged 'TraitRanks.dll'), $archive) |
+$hashes = @((Join-Path $staged 'manifest.xml'), (Join-Path $staged 'TraitRanks.dll')) +
+    @($localization | ForEach-Object { Join-Path $stagedLocalization $_.Name }) +
+    @($archive)
+Get-FileHash -LiteralPath $hashes |
     ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } |
     Set-Content -LiteralPath (Join-Path $release "TraitRanks-$version.sha256.txt") -Encoding utf8
 "Prepared workshop content $staged"
