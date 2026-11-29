@@ -97,6 +97,36 @@ try {
     if ($shown.Count -ne 1 -or $shown[0] -ne $arthritis) { throw 'Retired arthritis rank still appears in the status page' }
     "PASS Old osteoarthritis upgrades display as the vanilla trait"
 
+    $testMod = 'traitranks.verify'
+    $savedExternal = [StartingPerk]::new()
+    $savedExternal.id = "$testMod.external_perk"
+    $savedExternal.cost = 2
+    $savedExternal.rawName = 'Saved perk title'
+    $externalIcon = "${testMod}:registered_icon"
+    $externalPerks = [System.Collections.Generic.List[StartingPerk]]::new()
+    $externalPerks.Add($savedExternal)
+    [ModHelper]::AddStartingPerk($testMod, $savedExternal.id, 5,
+        [StartingPerk+StartingPerkType]::NEGATIVE, $null, $null, $externalIcon, $null, 0, $false)
+    try {
+        $displayed = $forDisplay.Invoke($null, @(,$externalPerks))[0]
+        if ($displayed.iconKey -ne $externalIcon -or $savedExternal.iconKey -or
+            $displayed.id -ne $savedExternal.id -or $displayed.cost -ne $savedExternal.cost -or
+            $displayed.type -ne $savedExternal.type -or $displayed.rawName -ne $savedExternal.rawName) {
+            throw 'Restoring a registered icon must preserve the saved perk and its display data'
+        }
+        $savedExternal.iconKey = "${testMod}:existing_icon"
+        if (![object]::ReferenceEquals($savedExternal, $forDisplay.Invoke($null, @(,$externalPerks))[0])) {
+            throw 'A perk with an existing icon must retain it'
+        }
+    } finally {
+        [void][ModHelper]::RemoveStartingPerks($testMod)
+    }
+    $savedExternal.iconKey = $null
+    if (![object]::ReferenceEquals($savedExternal, $forDisplay.Invoke($null, @(,$externalPerks))[0])) {
+        throw 'A perk with no registered definition must pass through unchanged'
+    }
+    "PASS Status display restores registered mod icons missing from saved traits"
+
     $hasThird = $rankType.GetProperty('HasThird', $instance)
     $getNext = $mod.GetType('TraitRanks.PerkBadge').GetMethod('GetNextRank', $static)
     $getStatusBadgeRank = $mod.GetType('TraitRanks.CalendarRankBadges').GetMethod('GetBadgeRank', $static)

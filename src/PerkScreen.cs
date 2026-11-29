@@ -238,9 +238,36 @@ namespace TraitRanks
                     continue;
                 }
                 display.Add(Catalog.ByBase.TryGetValue(perk.id, out rank) && Core.Active(rank.Id)
-                    ? rank.Upgrade : perk);
+                    ? rank.Upgrade : WithRegisteredIcon(perk));
             }
             return display;
+        }
+
+        private static StartingPerk WithRegisteredIcon(StartingPerk perk)
+        {
+            // Saved perks omit iconKey. Restore it for display without modifying the saved perk.
+            if (!string.IsNullOrEmpty(perk.iconKey))
+                return perk;
+
+            StartingPerk registered = StartingPerkList.GetModPerk(perk.id);
+            if (registered == null || string.IsNullOrEmpty(registered.iconKey))
+                return perk;
+
+            return new StartingPerk
+            {
+                id = perk.id,
+                cost = perk.cost,
+                maxSlot = perk.maxSlot,
+                incompatiblePerks = perk.incompatiblePerks,
+                type = perk.type,
+                mindEditable = perk.mindEditable,
+                rawName = perk.rawName,
+                rawDescription = perk.rawDescription,
+                source = perk.source,
+                iconKey = registered.iconKey,
+                nameProvider = perk.nameProvider,
+                descriptionProvider = perk.descriptionProvider
+            };
         }
     }
 }
