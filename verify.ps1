@@ -103,8 +103,9 @@ try {
     $statusBadgeCatalog = $mod.GetType('TraitRanks.Catalog').GetField('ByBase', $static).GetValue($null)
     $externalPerk = [StartingPerk]::new()
     $externalPerk.id = 'othermod.example_perk'
-    if ($null -ne $getStatusBadgeRank.Invoke($null, @($externalPerk))) {
-        throw 'The status tab added a rank badge to a third-party trait'
+    if ($null -ne $getStatusBadgeRank.Invoke($null, @($externalPerk)) -or
+        $null -ne $getStatusBadgeRank.Invoke($null, @($arthritis))) {
+        throw 'The status tab added a rank badge to a trait without a modded upgrade'
     }
     foreach ($rank in $ranks) {
         $original = [StartingPerk]::new()
@@ -122,7 +123,7 @@ try {
         $original.id = $second.id = $id
         if ($null -ne $third) { $third.id = $id }
         $statusBadgeCatalog.Add($id, $rank)
-        if ($null -ne $getStatusBadgeRank.Invoke($null, @($original)) -or
+        if (![object]::ReferenceEquals($rank, $getStatusBadgeRank.Invoke($null, @($original))) -or
             ![object]::ReferenceEquals($rank, $getStatusBadgeRank.Invoke($null, @($second))) -or
             ($null -ne $third -and ![object]::ReferenceEquals($rank, $getStatusBadgeRank.Invoke($null, @($third))))) {
             throw "Unexpected status badge eligibility for $id"
@@ -130,7 +131,7 @@ try {
         [void]$statusBadgeCatalog.Remove($id)
     }
     "PASS Available grid rank progression ($($ranks.Count) perks)"
-    "PASS Status badges only appear on the mod's rank II and III definitions"
+    "PASS Status labels identify ranks I, II and III only for perks upgraded by this mod"
     $supplierType = $mod.GetType('TraitRanks.AddictionSuppliers')
     $stockForDay = $supplierType.GetMethod('StockForDay', $static)
     for ($week = 0; $week -lt 7; $week++) {

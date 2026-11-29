@@ -162,10 +162,7 @@ namespace TraitRanks
         private static Rank GetBadgeRank(StartingPerk perk)
         {
             Rank rank;
-            if (perk == null || !Catalog.ByBase.TryGetValue(perk.id, out rank))
-                return null;
-
-            return ReferenceEquals(perk, rank.Upgrade) || ReferenceEquals(perk, rank.Third) ? rank : null;
+            return perk != null && perk.id != null && Catalog.ByBase.TryGetValue(perk.id, out rank) ? rank : null;
         }
 
         internal static void AddBadge(Transform slot, Rank rank, StartingPerk perk, TMP_Text fontSource)
