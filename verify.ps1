@@ -99,6 +99,13 @@ try {
 
     $hasThird = $rankType.GetProperty('HasThird', $instance)
     $getNext = $mod.GetType('TraitRanks.PerkBadge').GetMethod('GetNextRank', $static)
+    $getStatusBadgeRank = $mod.GetType('TraitRanks.CalendarRankBadges').GetMethod('GetBadgeRank', $static)
+    $statusBadgeCatalog = $mod.GetType('TraitRanks.Catalog').GetField('ByBase', $static).GetValue($null)
+    $externalPerk = [StartingPerk]::new()
+    $externalPerk.id = 'othermod.example_perk'
+    if ($null -ne $getStatusBadgeRank.Invoke($null, @($externalPerk))) {
+        throw 'The status tab added a rank badge to a third-party trait'
+    }
     foreach ($rank in $ranks) {
         $original = [StartingPerk]::new()
         $second = [StartingPerk]::new()
@@ -111,8 +118,19 @@ try {
             $null -ne $getNext.Invoke($null, @($rank, $third))) {
             throw "Unexpected available upgrade for $($rankType.GetField('Id', $instance).GetValue($rank))"
         }
+        $id = $rankType.GetField('Id', $instance).GetValue($rank)
+        $original.id = $second.id = $id
+        if ($null -ne $third) { $third.id = $id }
+        $statusBadgeCatalog.Add($id, $rank)
+        if ($null -ne $getStatusBadgeRank.Invoke($null, @($original)) -or
+            ![object]::ReferenceEquals($rank, $getStatusBadgeRank.Invoke($null, @($second))) -or
+            ($null -ne $third -and ![object]::ReferenceEquals($rank, $getStatusBadgeRank.Invoke($null, @($third))))) {
+            throw "Unexpected status badge eligibility for $id"
+        }
+        [void]$statusBadgeCatalog.Remove($id)
     }
     "PASS Available grid rank progression ($($ranks.Count) perks)"
+    "PASS Status badges only appear on the mod's rank II and III definitions"
     $supplierType = $mod.GetType('TraitRanks.AddictionSuppliers')
     $stockForDay = $supplierType.GetMethod('StockForDay', $static)
     for ($week = 0; $week -lt 7; $week++) {

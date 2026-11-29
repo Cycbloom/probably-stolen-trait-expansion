@@ -150,13 +150,22 @@ namespace TraitRanks
             foreach (Transform slot in container)
             {
                 StartingPerkElement element = slot.GetComponent<StartingPerkElement>();
-                if (element == null || element.perk == null || slot.Find(BadgeName) != null)
+                if (element == null || slot.Find(BadgeName) != null)
                     continue;
 
-                Rank rank;
-                Catalog.ByBase.TryGetValue(element.perk.id, out rank);
-                AddBadge(slot, rank, element.perk, __instance.currentCreditTMP);
+                Rank rank = GetBadgeRank(element.perk);
+                if (rank != null)
+                    AddBadge(slot, rank, element.perk, __instance.currentCreditTMP);
             }
+        }
+
+        private static Rank GetBadgeRank(StartingPerk perk)
+        {
+            Rank rank;
+            if (perk == null || !Catalog.ByBase.TryGetValue(perk.id, out rank))
+                return null;
+
+            return ReferenceEquals(perk, rank.Upgrade) || ReferenceEquals(perk, rank.Third) ? rank : null;
         }
 
         internal static void AddBadge(Transform slot, Rank rank, StartingPerk perk, TMP_Text fontSource)
