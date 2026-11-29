@@ -35,7 +35,7 @@ if ($manifest.Manifest.ID -ne 'traitranks' -or $version -ne $sourceManifest.Mani
 $release = Join-Path $PSScriptRoot 'release'
 $staged = Join-Path $release 'TraitRanks'
 New-Item -ItemType Directory -Force -Path $staged | Out-Null
-$content = @('manifest.xml', 'TraitRanks.dll')
+$content = @('manifest.xml', 'TraitRanks.dll', 'LICENSE')
 $allowedDirs = @('Localization')
 if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object {
         ($_.PSIsContainer -and $_.Name -notin $allowedDirs) -or
@@ -43,7 +43,8 @@ if (@(Get-ChildItem -LiteralPath $staged -Force | Where-Object {
     throw 'The workshop content directory contains unexpected files.'
 }
 foreach ($file in $content) {
-    Copy-Item -LiteralPath (Join-Path $dist $file) -Destination $staged -Force
+    $sourceRoot = if ($file -eq 'LICENSE') { $project } else { $dist }
+    Copy-Item -LiteralPath (Join-Path $sourceRoot $file) -Destination $staged -Force
 }
 $localization = @(Get-ChildItem -LiteralPath (Join-Path $dist 'Localization') -Filter '*.csv' -File | Sort-Object Name)
 if ($localization.Count -eq 0) { throw 'The checked build has no localization CSV files.' }
@@ -57,7 +58,7 @@ foreach ($file in $localization) {
 }
 $archive = Join-Path $release "TraitRanks-$version.zip"
 Compress-Archive -LiteralPath $staged -DestinationPath $archive -Force
-$hashes = @((Join-Path $staged 'manifest.xml'), (Join-Path $staged 'TraitRanks.dll')) +
+$hashes = @($content | ForEach-Object { Join-Path $staged $_ }) +
     @($localization | ForEach-Object { Join-Path $stagedLocalization $_.Name }) +
     @($archive)
 Get-FileHash -LiteralPath $hashes |

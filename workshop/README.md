@@ -12,7 +12,7 @@
 | 上传内容目录 | `release/TraitRanks/` |
 | 手动安装包 | `release/TraitRanks-<版本号>.zip` |
 
-三张展示图按顺序上传，依次为「可用特性」第一页、第二页，以及完整的「已选特性」界面。第三张包含底部的可用特性点数、特性数量和「继续」按钮。现有工坊条目编号为 3847418091，更新时沿用同一条目。[Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418091)。发布内容目录包含模组 DLL、清单和 Localization 目录。
+三张展示图按顺序上传，依次为「可用特性」第一页、第二页，以及完整的「已选特性」界面。第三张包含底部的可用特性点数、特性数量和「继续」按钮。现有工坊条目编号为 3847418091，更新时沿用同一条目。[Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418091)。发布内容目录包含模组 DLL、清单、MIT 许可和 Localization 目录。
 
 在 PowerShell 7 中运行 `./workshop/Prepare-Workshop.ps1` 可重新构建并准备上传目录。脚本会核验素材和模组清单，并在发布目录生成 SHA-256 清单。上传内容和更新工坊页面沿用条目编号 3847418091。
 
